@@ -140,7 +140,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
       margin-bottom: 20px;
       flex-wrap: wrap;
     }
@@ -149,6 +149,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .mobile-toggle {
@@ -175,6 +176,45 @@
       align-items: center;
       gap: 8px;
       box-shadow: 0 0 12px rgba(0, 210, 255, 0.14);
+    }
+
+    .music-pill {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: rgba(26, 18, 51, 0.92);
+      border: 1px solid rgba(155, 89, 255, 0.45);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: #f5f3ff;
+    }
+
+    .music-pill.has-track {
+      display: inline-flex;
+    }
+
+    .music-toggle-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, #9b59ff, #00d2ff);
+      color: #090614;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .music-track-name {
+      max-width: 150px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 600;
+      color: #e2d9ff;
     }
 
     .search-wrapper {
@@ -282,6 +322,13 @@
       font-size: 13px;
       color: #fff;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .suggest-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
     }
 
     .suggest-name {
@@ -529,7 +576,7 @@
     }
 
     .game-banner {
-      height: 118px;
+      height: 124px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -537,12 +584,36 @@
       gap: 8px;
       position: relative;
       padding: 12px;
+      overflow: hidden;
+    }
+
+    .game-banner img.custom-banner-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .game-banner.has-custom-img::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(9, 6, 20, 0.22) 0%, rgba(9, 6, 20, 0.65) 100%);
+      z-index: 1;
+    }
+
+    .game-banner i,
+    .game-banner .game-code-pill {
+      position: relative;
+      z-index: 2;
     }
 
     .game-banner i {
       font-size: 32px;
       color: #ffffff;
-      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
     }
 
     .game-code-pill {
@@ -550,7 +621,7 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-      background: rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.48);
       color: #ffffff;
       padding: 3px 9px;
       border-radius: 999px;
@@ -593,7 +664,7 @@
       filter: brightness(1.15);
     }
 
-    /* Bảng quản lý khi nhập đúng mật khẩu */
+    /* Khu vực Mục quản lí */
     .admin-panel {
       display: none;
       margin-top: 28px;
@@ -623,9 +694,95 @@
       color: var(--accent-cyan);
     }
 
-    .admin-form {
+    .admin-sub-box {
+      background: #0d081d;
+      border: 1px solid rgba(155, 89, 255, 0.28);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .admin-sub-box:last-child {
+      margin-bottom: 0;
+    }
+
+    .admin-sub-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #e4d4ff;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-sub-title-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-edit-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .social-edit-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .social-edit-card {
+      background: #130b29;
+      border: 1px solid rgba(155, 89, 255, 0.24);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .social-edit-card label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-cyan);
+    }
+
+    .music-controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+
+    .file-pick-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background: rgba(155, 89, 255, 0.18);
+      border: 1px dashed rgba(155, 89, 255, 0.6);
+      color: #fff;
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .file-pick-label:hover {
+      background: rgba(155, 89, 255, 0.3);
+    }
+
+    .admin-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
       gap: 10px;
       margin-bottom: 14px;
     }
@@ -638,6 +795,7 @@
       color: #fff;
       font-size: 13px;
       outline: none;
+      width: 100%;
     }
 
     .admin-input:focus {
@@ -653,6 +811,7 @@
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .admin-btn.secondary {
@@ -660,11 +819,16 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
+    .admin-btn.small {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
     .admin-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 260px;
+      gap: 10px;
+      max-height: 360px;
       overflow-y: auto;
     }
 
@@ -672,24 +836,70 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       background: #0d081d;
-      border: 1px solid rgba(155, 89, 255, 0.2);
-      border-radius: 10px;
-      padding: 9px 12px;
+      border: 1px solid rgba(155, 89, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px 12px;
       font-size: 13px;
+      flex-wrap: wrap;
+    }
+
+    .admin-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+      flex: 1;
+    }
+
+    .admin-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid rgba(155, 89, 255, 0.4);
+      background: #1a1233;
+      flex-shrink: 0;
     }
 
     .admin-row-info {
       overflow: hidden;
-      text-overflow: ellipsis;
+    }
+
+    .admin-row-info strong {
+      display: block;
+      color: #fff;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .admin-row-info span {
+      display: block;
       color: var(--text-muted);
+      font-size: 11.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .admin-row-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .img-url-mini {
+      width: 150px;
+      background: #140c29;
+      border: 1px solid rgba(155, 89, 255, 0.3);
+      border-radius: 7px;
+      padding: 5px 8px;
+      color: #fff;
       font-size: 12px;
-      margin-left: 8px;
+      outline: none;
     }
 
     .del-btn {
@@ -697,14 +907,13 @@
       border: 1px solid rgba(214, 48, 49, 0.5);
       color: #ff7675;
       border-radius: 7px;
-      padding: 5px 10px;
+      padding: 6px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
-      flex-shrink: 0;
     }
 
-    /* Footer thay cụm link cũ bằng Admin quản lí -> Mục quản lí */
+    /* Footer */
     .footer-bar {
       min-height: 64px;
       background: #0b0717;
@@ -888,11 +1097,14 @@
 </head>
 <body>
 
+  <audio id="bgMusicPlayer" loop preload="none"></audio>
+  <input type="file" id="perItemImageInput" accept="image/*" style="display: none;" />
+
   <div class="app-shell">
     <aside class="sidebar" id="sidebar">
       <div class="brand-logo">
-        <img src="avatar.png" alt="Nguyen Bang" onerror="this.style.display='none'" />
-        <span class="brand-title">Nguyen Bang</span>
+        <img src="avatar.png" alt="Nguyen Bang" class="js-avatar-img" onerror="this.style.display='none'" />
+        <span class="brand-title js-brand-title">Nguyen Bang</span>
       </div>
 
       <nav class="side-nav">
@@ -921,6 +1133,13 @@
             <i class="fa-regular fa-clock"></i>
             <span id="clock">00:00:00</span>
           </div>
+
+          <div class="music-pill" id="musicPill">
+            <button type="button" class="music-toggle-btn" id="musicToggleBtn" title="Phát / Tạm dừng nhạc">
+              <i class="fa-solid fa-play" id="musicToggleIcon"></i>
+            </button>
+            <span class="music-track-name" id="musicTrackLabel">Nhạc trang chủ</span>
+          </div>
         </div>
 
         <div class="search-wrapper">
@@ -942,47 +1161,23 @@
 
       <section class="profile-strip" id="lien-he">
         <div class="profile-identity">
-          <img src="avatar.png" alt="Nguyen Bang Avatar" class="profile-avatar" onerror="this.style.display='none'" />
+          <img src="avatar.png" alt="Nguyen Bang Avatar" class="profile-avatar js-avatar-img" onerror="this.style.display='none'" />
           <div>
-            <span class="profile-sub">Nguyen Bang 👑</span>
+            <span class="profile-sub" id="displaySubTag">Nguyen Bang 👑</span>
             <h1 class="profile-name">
-              Nguyen Bang 👑
+              <span id="displayProfileName">Nguyen Bang 👑</span>
               <i class="fa-solid fa-circle-check" title="Đã xác minh"></i>
             </h1>
           </div>
         </div>
 
-        <div class="social-row">
-          <a href="THAY_LINK_ACC_CHINH_O_DAY" target="_blank" rel="noopener noreferrer" class="social-pill">
-            <div class="social-circle s-tiktok">
-              <i class="fa-brands fa-tiktok"></i>
-            </div>
-            <span class="social-caption">Acc chính</span>
-          </a>
-
-          <a href="THAY_LINK_NHOM_LAY_FILE_O_DAY" target="_blank" rel="noopener noreferrer" class="social-pill">
-            <div class="social-circle s-telegram">
-              <i class="fa-brands fa-telegram"></i>
-            </div>
-            <span class="social-caption">Nhóm lấy file</span>
-          </a>
-
-          <a href="https://zalo.me/g/c8gllkhmhxhkzhzrdcg8" target="_blank" rel="noopener noreferrer" class="social-pill">
-            <div class="social-circle s-zalo-group">Zalo</div>
-            <span class="social-caption">Nhóm thông báo</span>
-          </a>
-
-          <a href="https://Zalo.me/0904920835" target="_blank" rel="noopener noreferrer" class="social-pill">
-            <div class="social-circle s-zalo-me">Zalo</div>
-            <span class="social-caption">Zalo của tôi</span>
-          </a>
-        </div>
+        <div class="social-row" id="socialRow"></div>
       </section>
 
       <section class="hero-banner">
         <div class="hero-text">
-          <div class="hero-script">Nguyen Bang</div>
-          <p class="hero-subtitle">Menu Game Đỉnh Cao - Trải Nghiệm Mượt Mà</p>
+          <div class="hero-script js-brand-title">Nguyen Bang</div>
+          <p class="hero-subtitle" id="displayHeroSubtitle">Menu Game Đỉnh Cao - Trải Nghiệm Mượt Mà</p>
           <a href="#danh-sach-game" class="btn-explore">
             <span>Khám Phá Ngay</span>
             <i class="fa-solid fa-arrow-right"></i>
@@ -1005,7 +1200,7 @@
         <div class="games-grid" id="gamesGrid"></div>
       </section>
 
-      <!-- Khu vực Mục quản lí (chỉ mở khi nhập đúng mật khẩu) -->
+      <!-- Khu vực Mục quản lí -->
       <section class="admin-panel" id="adminPanel">
         <div class="admin-top">
           <h3><i class="fa-solid fa-shield-halved"></i> Mục quản lí</h3>
@@ -1016,21 +1211,80 @@
           </div>
         </div>
 
-        <form class="admin-form" id="addItemForm">
-          <input type="text" class="admin-input" id="newName" placeholder="Tên menu game (VD: Menu Aimbot)" required />
-          <input type="url" class="admin-input" id="newUrl" placeholder="Link trang (https://...)" required />
-          <input type="text" class="admin-input" id="newKeywords" placeholder="Từ khoá gợi ý (VD: aim, fps)" />
-          <button type="submit" class="admin-btn">+ Thêm vào danh sách</button>
-        </form>
+        <!-- Phần sửa thông tin & 4 kênh liên kết -->
+        <div class="admin-sub-box">
+          <div class="admin-sub-title">
+            <div class="admin-sub-title-left">
+              <i class="fa-solid fa-user-pen" style="color: var(--accent-cyan);"></i>
+              <span>Sửa thông tin</span>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="admin-btn small secondary" id="resetInfoBtn">Khôi phục thông tin</button>
+              <button type="button" class="admin-btn small" id="saveInfoBtn">Lưu thông tin</button>
+            </div>
+          </div>
 
-        <div class="admin-list" id="adminItemList"></div>
+          <div class="info-edit-grid">
+            <input type="text" class="admin-input" id="editProfileNameInput" placeholder="Tên hiển thị (VD: Nguyen Bang 👑)" />
+            <input type="text" class="admin-input" id="editSubTagInput" placeholder="Tag nhỏ (VD: Nguyen Bang 👑)" />
+            <input type="text" class="admin-input" id="editAvatarUrlInput" placeholder="Link ảnh đại diện (hoặc chọn file)" />
+            <label class="file-pick-label" for="editAvatarFileInput">
+              <i class="fa-solid fa-camera"></i>
+              <span>Chọn avatar</span>
+            </label>
+            <input type="file" id="editAvatarFileInput" accept="image/*" style="display: none;" />
+          </div>
+
+          <div class="social-edit-list" id="socialEditList"></div>
+        </div>
+
+        <!-- Phần nhạc trang chủ -->
+        <div class="admin-sub-box">
+          <div class="admin-sub-title">
+            <div class="admin-sub-title-left">
+              <i class="fa-solid fa-music" style="color: var(--accent-cyan);"></i>
+              <span>Nhạc trang chủ</span>
+            </div>
+          </div>
+          <div class="music-controls-row">
+            <input type="text" class="admin-input" id="musicTitleInput" placeholder="Tên bài nhạc (VD: Nhạc nền)" />
+            <input type="text" class="admin-input" id="musicUrlInput" placeholder="Link nhạc (.mp3 / .ogg)..." />
+            <label class="file-pick-label" for="musicFileInput">
+              <i class="fa-solid fa-upload"></i>
+              <span>Tải file nhạc lên</span>
+            </label>
+            <input type="file" id="musicFileInput" accept="audio/*" style="display: none;" />
+            <button type="button" class="admin-btn" id="saveMusicBtn">Lưu nhạc</button>
+            <button type="button" class="admin-btn secondary" id="clearMusicBtn">Xoá nhạc</button>
+          </div>
+        </div>
+
+        <!-- Phần thêm menu & chỉnh sửa ảnh từng menu -->
+        <div class="admin-sub-box">
+          <div class="admin-sub-title">
+            <div class="admin-sub-title-left">
+              <i class="fa-solid fa-images" style="color: var(--accent-pink);"></i>
+              <span>Thêm menu &amp; chỉnh sửa ảnh từng menu</span>
+            </div>
+          </div>
+
+          <form class="admin-form" id="addItemForm">
+            <input type="text" class="admin-input" id="newName" placeholder="Tên menu game" required />
+            <input type="url" class="admin-input" id="newUrl" placeholder="Link trang (https://...)" required />
+            <input type="text" class="admin-input" id="newImage" placeholder="Link ảnh (tuỳ chọn)" />
+            <input type="text" class="admin-input" id="newKeywords" placeholder="Từ khoá gợi ý" />
+            <button type="submit" class="admin-btn">+ Thêm vào danh sách</button>
+          </form>
+
+          <div class="admin-list" id="adminItemList"></div>
+        </div>
       </section>
     </div>
   </div>
 
-  <!-- Footer: thay cụm link cũ bằng Admin quản lí -> Mục quản lí -->
+  <!-- Footer -->
   <footer class="footer-bar">
-    <div class="footer-brand">Nguyen Bang</div>
+    <div class="footer-brand js-brand-title">Nguyen Bang</div>
     <div>&copy; 2026 Nguyen Bang. All rights reserved.</div>
     <div class="admin-trigger-wrap">
       <span class="admin-role-label">Admin quản lí</span>
@@ -1042,7 +1296,7 @@
     </div>
   </footer>
 
-  <!-- Modal nhập mật khẩu -->
+  <!-- Modal mật khẩu -->
   <div class="modal-backdrop" id="passwordModal" aria-hidden="true">
     <div class="modal-card">
       <h3><i class="fa-solid fa-key" style="color: var(--accent-cyan);"></i> Mục quản lí</h3>
@@ -1064,7 +1318,139 @@
 
   <script>
     const ADMIN_PASS = "banganh0911";
-    const STORAGE_KEY = "nb_hub_items_v1";
+    const STORAGE_KEY = "nb_hub_items_v2";
+    const MUSIC_KEY = "nb_hub_music_v1";
+    const PROFILE_KEY = "nb_hub_profile_v1";
+
+    const DEFAULT_PROFILE = {
+      brandName: "Nguyen Bang",
+      subTag: "Nguyen Bang 👑",
+      profileName: "Nguyen Bang 👑",
+      heroSubtitle: "Menu Game Đỉnh Cao - Trải Nghiệm Mượt Mà",
+      avatar: "avatar.png",
+      socials: [
+        {
+          id: "acc_chinh",
+          label: "Acc chính",
+          url: "THAY_LINK_ACC_CHINH_O_DAY",
+          iconClass: "fa-brands fa-tiktok",
+          circleClass: "s-tiktok",
+          textIcon: ""
+        },
+        {
+          id: "nhom_lay_file",
+          label: "Nhóm lấy file",
+          url: "THAY_LINK_NHOM_LAY_FILE_O_DAY",
+          iconClass: "fa-brands fa-telegram",
+          circleClass: "s-telegram",
+          textIcon: ""
+        },
+        {
+          id: "nhom_thong_bao",
+          label: "Nhóm thông báo",
+          url: "https://zalo.me/g/c8gllkhmhxhkzhzrdcg8",
+          iconClass: "",
+          circleClass: "s-zalo-group",
+          textIcon: "Zalo"
+        },
+        {
+          id: "zalo_cua_toi",
+          label: "Zalo của tôi",
+          url: "https://Zalo.me/0904920835",
+          iconClass: "",
+          circleClass: "s-zalo-me",
+          textIcon: "Zalo"
+        }
+      ]
+    };
+
+    function loadProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              ...DEFAULT_PROFILE,
+              ...parsed,
+              socials: Array.isArray(parsed.socials) && parsed.socials.length === 4
+                ? parsed.socials
+                : DEFAULT_PROFILE.socials.map(s => ({ ...s }))
+            };
+          }
+        }
+      } catch (e) {}
+      return {
+        ...DEFAULT_PROFILE,
+        socials: DEFAULT_PROFILE.socials.map(s => ({ ...s }))
+      };
+    }
+
+    let PROFILE = loadProfile();
+    let pendingAvatarData = "";
+
+    function saveProfile() {
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(PROFILE));
+      } catch (e) {}
+    }
+
+    const socialRowEl = document.getElementById("socialRow");
+    const socialEditListEl = document.getElementById("socialEditList");
+
+    function renderProfile() {
+      document.querySelectorAll(".js-brand-title").forEach(el => {
+        el.textContent = PROFILE.brandName || DEFAULT_PROFILE.brandName;
+      });
+      document.getElementById("displaySubTag").textContent = PROFILE.subTag || DEFAULT_PROFILE.subTag;
+      document.getElementById("displayProfileName").textContent = PROFILE.profileName || DEFAULT_PROFILE.profileName;
+      document.getElementById("displayHeroSubtitle").textContent = PROFILE.heroSubtitle || DEFAULT_PROFILE.heroSubtitle;
+
+      const avatarSrc = PROFILE.avatar || "avatar.png";
+      document.querySelectorAll(".js-avatar-img").forEach(img => {
+        img.style.display = "";
+        img.src = avatarSrc;
+      });
+
+      socialRowEl.innerHTML = PROFILE.socials.map(soc => {
+        const inner = soc.textIcon
+          ? soc.textIcon
+          : `<i class="${soc.iconClass || "fa-solid fa-link"}"></i>`;
+        return `
+          <a href="${soc.url || "#"}" target="_blank" rel="noopener noreferrer" class="social-pill">
+            <div class="social-circle ${soc.circleClass || "s-zalo-me"}">${inner}</div>
+            <span class="social-caption">${soc.label || ""}</span>
+          </a>
+        `;
+      }).join("");
+    }
+
+    function renderProfileEditor() {
+      document.getElementById("editProfileNameInput").value = PROFILE.profileName || "";
+      document.getElementById("editSubTagInput").value = PROFILE.subTag || "";
+      document.getElementById("editAvatarUrlInput").value =
+        PROFILE.avatar && !PROFILE.avatar.startsWith("data:") ? PROFILE.avatar : "";
+
+      socialEditListEl.innerHTML = PROFILE.socials.map((soc, idx) => `
+        <div class="social-edit-card">
+          <label>Kênh ${idx + 1}</label>
+          <input
+            type="text"
+            class="admin-input"
+            placeholder="Tên hiển thị"
+            value="${soc.label || ""}"
+            data-soc-label="${idx}"
+          />
+          <input
+            type="text"
+            class="admin-input"
+            placeholder="Link (https://...)"
+            value="${soc.url || ""}"
+            data-soc-url="${idx}"
+          />
+        </div>
+      `).join("");
+    }
 
     const DEFAULT_ITEMS = [
       {
@@ -1072,6 +1458,7 @@
         name: "Menu Liên Quân",
         keywords: ["lien quan", "lq", "aov", "moba"],
         url: "https://bokoten09.github.io/menu-li-n-qu-n/",
+        image: "",
         icon: "fa-gamepad",
         gradient: "linear-gradient(135deg, #0984e3, #00cec9)"
       },
@@ -1080,6 +1467,7 @@
         name: "Menu Free Fire",
         keywords: ["free fire", "ff", "sinh ton"],
         url: "https://bokoten09.github.io/menu-free-fire/",
+        image: "",
         icon: "fa-fire",
         gradient: "linear-gradient(135deg, #ff7675, #d63031)"
       },
@@ -1088,6 +1476,7 @@
         name: "FC Mobile",
         keywords: ["fc mobile", "fc", "fifa", "bong da"],
         url: "https://bokoten09.github.io/fc-mobile/",
+        image: "",
         icon: "fa-futbol",
         gradient: "linear-gradient(135deg, #00b894, #00897b)"
       },
@@ -1096,6 +1485,7 @@
         name: "Menu PUBG Mobile",
         keywords: ["pubg", "pubg mobile", "ban sung"],
         url: "https://bokoten09.github.io/menu-pubg/",
+        image: "",
         icon: "fa-crosshairs",
         gradient: "linear-gradient(135deg, #f39c12, #d35400)"
       },
@@ -1104,6 +1494,7 @@
         name: "Menu Play Together",
         keywords: ["play together", "play", "pt"],
         url: "https://bokoten09.github.io/menu-play-together/",
+        image: "",
         icon: "fa-earth-americas",
         gradient: "linear-gradient(135deg, #00cec9, #0984e3)"
       },
@@ -1112,6 +1503,7 @@
         name: "Menu Tốc Chiến (LMHT)",
         keywords: ["toc chien", "lmht", "wild rift", "lol"],
         url: "https://bokoten09.github.io/menu-t-c-chi-n-LMHT-/",
+        image: "",
         icon: "fa-shield-halved",
         gradient: "linear-gradient(135deg, #2980b9, #0288d1)"
       },
@@ -1120,6 +1512,7 @@
         name: "Menu ZingSpeed Mobile",
         keywords: ["zingspeed", "zing speed", "dua xe", "zs"],
         url: "https://bokoten09.github.io/menu-zing-speed/",
+        image: "",
         icon: "fa-gauge-high",
         gradient: "linear-gradient(135deg, #e17055, #d63031)"
       },
@@ -1128,6 +1521,7 @@
         name: "Menu Roblox",
         keywords: ["roblox", "rblx", "script"],
         url: "https://bokoten09.github.io/menu-roblox/",
+        image: "",
         icon: "fa-cube",
         gradient: "linear-gradient(135deg, #00b894, #0984e3)"
       },
@@ -1136,6 +1530,7 @@
         name: "Menu Delta Force",
         keywords: ["delta force", "delta", "deta", "fps"],
         url: "https://bokoten09.github.io/menu-deta-force/",
+        image: "",
         icon: "fa-crosshairs",
         gradient: "linear-gradient(135deg, #20bf6b, #0fb9b1)"
       },
@@ -1144,6 +1539,7 @@
         name: "ProxyDeck",
         keywords: ["proxydeck", "proxy", "deck"],
         url: "https://bokoten09.github.io/proxydeck/",
+        image: "",
         icon: "fa-bolt",
         gradient: "linear-gradient(135deg, #9b59ff, #6c5ce7)"
       }
@@ -1157,7 +1553,7 @@
           if (Array.isArray(parsed) && parsed.length > 0) return parsed;
         }
       } catch (e) {}
-      return [...DEFAULT_ITEMS];
+      return DEFAULT_ITEMS.map(item => ({ ...item }));
     }
 
     let ITEMS = loadItems();
@@ -1215,6 +1611,27 @@
 
     let activeSuggestIndex = -1;
 
+    function renderBannerVisual(item) {
+      const grad = item.gradient || "linear-gradient(135deg, #8e44ad, #5f27cd)";
+      const icon = item.icon || "fa-gamepad";
+      const tag = (item.keywords && item.keywords[0]) || "menu";
+      if (item.image) {
+        return `
+          <div class="game-banner has-custom-img" style="background: ${grad};">
+            <img src="${item.image}" alt="${item.name}" class="custom-banner-img" onerror="this.remove(); this.parentElement.classList.remove('has-custom-img');" />
+            <i class="fa-solid ${icon}"></i>
+            <span class="game-code-pill">${tag}</span>
+          </div>
+        `;
+      }
+      return `
+        <div class="game-banner" style="background: ${grad};">
+          <i class="fa-solid ${icon}"></i>
+          <span class="game-code-pill">${tag}</span>
+        </div>
+      `;
+    }
+
     function renderGrid(list) {
       resultCount.textContent = `${list.length} mục`;
       if (list.length === 0) {
@@ -1228,10 +1645,7 @@
 
       gamesGrid.innerHTML = list.map(item => `
         <article class="game-card">
-          <div class="game-banner" style="background: ${item.gradient || 'linear-gradient(135deg, #8e44ad, #5f27cd)'};">
-            <i class="fa-solid ${item.icon || 'fa-gamepad'}"></i>
-            <span class="game-code-pill">${(item.keywords && item.keywords[0]) || 'menu'}</span>
-          </div>
+          ${renderBannerVisual(item)}
           <div class="game-footer">
             <h3 class="game-name">${item.name}</h3>
             <a href="${item.url}" class="btn-access">
@@ -1271,17 +1685,23 @@
         return;
       }
 
-      suggestDropdown.innerHTML = topSuggestions.map((entry, idx) => `
-        <a href="${entry.item.url}" class="suggest-item" data-index="${idx}">
-          <div class="suggest-left">
-            <div class="suggest-icon" style="background: ${entry.item.gradient || 'linear-gradient(135deg, #8e44ad, #5f27cd)'};">
-              <i class="fa-solid ${entry.item.icon || 'fa-gamepad'}"></i>
+      suggestDropdown.innerHTML = topSuggestions.map((entry, idx) => {
+        const iconHtml = entry.item.image
+          ? `<img src="${entry.item.image}" alt="${entry.item.name}" onerror="this.parentElement.innerHTML='<i class=\\'fa-solid ${entry.item.icon || 'fa-gamepad'}\\'></i>'" />`
+          : `<i class="fa-solid ${entry.item.icon || 'fa-gamepad'}"></i>`;
+
+        return `
+          <a href="${entry.item.url}" class="suggest-item" data-index="${idx}">
+            <div class="suggest-left">
+              <div class="suggest-icon" style="background: ${entry.item.gradient || 'linear-gradient(135deg, #8e44ad, #5f27cd)'};">
+                ${iconHtml}
+              </div>
+              <span class="suggest-name">${entry.item.name}</span>
             </div>
-            <span class="suggest-name">${entry.item.name}</span>
-          </div>
-          <span class="suggest-tag">Có sẵn</span>
-        </a>
-      `).join("");
+            <span class="suggest-tag">Có sẵn</span>
+          </a>
+        `;
+      }).join("");
 
       suggestDropdown.classList.add("open");
     }
@@ -1326,7 +1746,105 @@
       }
     });
 
-    // Mật khẩu & khu vực quản lý
+    // Nhạc trang chủ
+    const bgMusicPlayer = document.getElementById("bgMusicPlayer");
+    const musicPill = document.getElementById("musicPill");
+    const musicToggleBtn = document.getElementById("musicToggleBtn");
+    const musicToggleIcon = document.getElementById("musicToggleIcon");
+    const musicTrackLabel = document.getElementById("musicTrackLabel");
+    const musicTitleInput = document.getElementById("musicTitleInput");
+    const musicUrlInput = document.getElementById("musicUrlInput");
+    const musicFileInput = document.getElementById("musicFileInput");
+    const saveMusicBtn = document.getElementById("saveMusicBtn");
+    const clearMusicBtn = document.getElementById("clearMusicBtn");
+
+    let pendingUploadedAudio = "";
+
+    function applyMusicConfig(cfg) {
+      if (!cfg || !cfg.src) {
+        bgMusicPlayer.pause();
+        bgMusicPlayer.removeAttribute("src");
+        musicPill.classList.remove("has-track");
+        musicToggleIcon.className = "fa-solid fa-play";
+        return;
+      }
+      bgMusicPlayer.src = cfg.src;
+      musicTrackLabel.textContent = cfg.title || "Nhạc trang chủ";
+      musicPill.classList.add("has-track");
+      musicToggleIcon.className = "fa-solid fa-play";
+    }
+
+    function loadMusicConfig() {
+      try {
+        const raw = localStorage.getItem(MUSIC_KEY);
+        if (raw) {
+          const cfg = JSON.parse(raw);
+          if (cfg && cfg.src) {
+            musicTitleInput.value = cfg.title || "";
+            if (!cfg.src.startsWith("data:")) {
+              musicUrlInput.value = cfg.src;
+            }
+            applyMusicConfig(cfg);
+          }
+        }
+      } catch (e) {}
+    }
+
+    musicFileInput.addEventListener("change", () => {
+      const file = musicFileInput.files && musicFileInput.files[0];
+      if (!file) return;
+      if (!musicTitleInput.value.trim()) {
+        musicTitleInput.value = file.name.replace(/\.[^/.]+$/, "");
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        pendingUploadedAudio = String(reader.result || "");
+        musicUrlInput.value = "[File nhạc đã tải lên]";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    saveMusicBtn.addEventListener("click", () => {
+      const title = musicTitleInput.value.trim() || "Nhạc trang chủ";
+      const urlVal = musicUrlInput.value.trim();
+      const src = pendingUploadedAudio || (urlVal && urlVal !== "[File nhạc đã tải lên]" ? urlVal : "");
+      if (!src) return;
+
+      const cfg = { title, src };
+      try {
+        localStorage.setItem(MUSIC_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+      pendingUploadedAudio = "";
+      applyMusicConfig(cfg);
+      bgMusicPlayer.play().then(() => {
+        musicToggleIcon.className = "fa-solid fa-pause";
+      }).catch(() => {});
+    });
+
+    clearMusicBtn.addEventListener("click", () => {
+      pendingUploadedAudio = "";
+      musicTitleInput.value = "";
+      musicUrlInput.value = "";
+      musicFileInput.value = "";
+      try {
+        localStorage.removeItem(MUSIC_KEY);
+      } catch (e) {}
+      applyMusicConfig(null);
+    });
+
+    musicToggleBtn.addEventListener("click", () => {
+      if (!bgMusicPlayer.src) return;
+      if (bgMusicPlayer.paused) {
+        bgMusicPlayer.play().then(() => {
+          musicToggleIcon.className = "fa-solid fa-pause";
+        }).catch(() => {});
+      } else {
+        bgMusicPlayer.pause();
+        musicToggleIcon.className = "fa-solid fa-play";
+      }
+    });
+
+    // Mật khẩu, sửa thông tin & chỉnh sửa ảnh từng menu
     const openAdminModalBtn = document.getElementById("openAdminModalBtn");
     const passwordModal = document.getElementById("passwordModal");
     const adminPasswordInput = document.getElementById("adminPasswordInput");
@@ -1339,6 +1857,12 @@
     const adminItemList = document.getElementById("adminItemList");
     const exportJsonBtn = document.getElementById("exportJsonBtn");
     const resetDefaultBtn = document.getElementById("resetDefaultBtn");
+    const perItemImageInput = document.getElementById("perItemImageInput");
+    const editAvatarFileInput = document.getElementById("editAvatarFileInput");
+    const saveInfoBtn = document.getElementById("saveInfoBtn");
+    const resetInfoBtn = document.getElementById("resetInfoBtn");
+
+    let editingImageIndex = -1;
 
     function openPasswordModal() {
       passwordError.textContent = "";
@@ -1353,16 +1877,148 @@
       passwordModal.setAttribute("aria-hidden", "true");
     }
 
+    function compressImageFile(file, maxWidth, quality, cb) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.min(1, maxWidth / (img.width || maxWidth));
+          const canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round((img.width || maxWidth) * scale));
+          canvas.height = Math.max(1, Math.round((img.height || maxWidth) * scale));
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL("image/jpeg", quality));
+        };
+        img.onerror = () => cb(String(reader.result || ""));
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    editAvatarFileInput.addEventListener("change", () => {
+      const file = editAvatarFileInput.files && editAvatarFileInput.files[0];
+      if (!file) return;
+      compressImageFile(file, 360, 0.82, (dataUrl) => {
+        pendingAvatarData = dataUrl;
+        document.getElementById("editAvatarUrlInput").value = "[Ảnh avatar đã chọn]";
+      });
+    });
+
+    saveInfoBtn.addEventListener("click", () => {
+      const nameVal = document.getElementById("editProfileNameInput").value.trim();
+      const subVal = document.getElementById("editSubTagInput").value.trim();
+      const avatarUrlVal = document.getElementById("editAvatarUrlInput").value.trim();
+
+      if (nameVal) PROFILE.profileName = nameVal;
+      if (subVal) PROFILE.subTag = subVal;
+
+      if (pendingAvatarData) {
+        PROFILE.avatar = pendingAvatarData;
+        pendingAvatarData = "";
+      } else if (avatarUrlVal && avatarUrlVal !== "[Ảnh avatar đã chọn]") {
+        PROFILE.avatar = avatarUrlVal;
+      }
+
+      socialEditListEl.querySelectorAll("[data-soc-label]").forEach(el => {
+        const idx = Number(el.getAttribute("data-soc-label"));
+        if (PROFILE.socials[idx]) {
+          PROFILE.socials[idx].label = el.value.trim();
+        }
+      });
+
+      socialEditListEl.querySelectorAll("[data-soc-url]").forEach(el => {
+        const idx = Number(el.getAttribute("data-soc-url"));
+        if (PROFILE.socials[idx]) {
+          PROFILE.socials[idx].url = el.value.trim();
+        }
+      });
+
+      saveProfile();
+      renderProfile();
+      renderProfileEditor();
+      saveInfoBtn.textContent = "Đã lưu!";
+      setTimeout(() => { saveInfoBtn.textContent = "Lưu thông tin"; }, 1400);
+    });
+
+    resetInfoBtn.addEventListener("click", () => {
+      pendingAvatarData = "";
+      editAvatarFileInput.value = "";
+      PROFILE = {
+        ...DEFAULT_PROFILE,
+        socials: DEFAULT_PROFILE.socials.map(s => ({ ...s }))
+      };
+      saveProfile();
+      renderProfile();
+      renderProfileEditor();
+    });
+
+    perItemImageInput.addEventListener("change", () => {
+      const file = perItemImageInput.files && perItemImageInput.files[0];
+      if (!file || editingImageIndex < 0 || !ITEMS[editingImageIndex]) return;
+      compressImageFile(file, 640, 0.78, (dataUrl) => {
+        ITEMS[editingImageIndex].image = dataUrl;
+        saveItems();
+        renderGrid(ITEMS);
+        renderAdminList();
+        perItemImageInput.value = "";
+        editingImageIndex = -1;
+      });
+    });
+
     function renderAdminList() {
-      adminItemList.innerHTML = ITEMS.map((item, idx) => `
-        <div class="admin-row">
-          <div class="admin-row-info">
-            <strong>${item.name}</strong>
-            <span>${item.url}</span>
+      adminItemList.innerHTML = ITEMS.map((item, idx) => {
+        const thumbSrc = item.image || PROFILE.avatar || "avatar.png";
+        const displayImgUrl = item.image && !item.image.startsWith("data:") ? item.image : "";
+        return `
+          <div class="admin-row">
+            <div class="admin-row-left">
+              <img src="${thumbSrc}" alt="${item.name}" class="admin-thumb" onerror="this.style.opacity='0.25'" />
+              <div class="admin-row-info">
+                <strong>${item.name}</strong>
+                <span>${item.image ? (item.image.startsWith("data:") ? "Ảnh tải lên" : item.image) : "Chưa đặt ảnh riêng"}</span>
+              </div>
+            </div>
+            <div class="admin-row-actions">
+              <button type="button" class="admin-btn small" data-pick-img="${idx}">Chọn ảnh</button>
+              <input type="text" class="img-url-mini" placeholder="Link ảnh..." value="${displayImgUrl}" data-url-img="${idx}" />
+              <button type="button" class="admin-btn small secondary" data-save-url="${idx}">Lưu ảnh</button>
+              ${item.image ? `<button type="button" class="admin-btn small secondary" data-clear-img="${idx}">Xoá ảnh</button>` : ""}
+              <button type="button" class="del-btn" data-del-idx="${idx}">Xoá mục</button>
+            </div>
           </div>
-          <button type="button" class="del-btn" data-del-idx="${idx}">Xoá</button>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      adminItemList.querySelectorAll("[data-pick-img]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          editingImageIndex = Number(btn.getAttribute("data-pick-img"));
+          perItemImageInput.click();
+        });
+      });
+
+      adminItemList.querySelectorAll("[data-save-url]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-save-url"));
+          const inputEl = adminItemList.querySelector(`[data-url-img="${i}"]`);
+          if (!inputEl || !ITEMS[i]) return;
+          ITEMS[i].image = inputEl.value.trim();
+          saveItems();
+          renderGrid(ITEMS);
+          renderAdminList();
+        });
+      });
+
+      adminItemList.querySelectorAll("[data-clear-img]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-clear-img"));
+          if (!ITEMS[i]) return;
+          ITEMS[i].image = "";
+          saveItems();
+          renderGrid(ITEMS);
+          renderAdminList();
+        });
+      });
 
       adminItemList.querySelectorAll("[data-del-idx]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -1380,6 +2036,7 @@
       if (entered === ADMIN_PASS) {
         closePasswordModal();
         adminPanel.classList.add("open");
+        renderProfileEditor();
         renderAdminList();
         adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
       } else {
@@ -1415,6 +2072,7 @@
       e.preventDefault();
       const nameVal = document.getElementById("newName").value.trim();
       const urlVal = document.getElementById("newUrl").value.trim();
+      const imgVal = document.getElementById("newImage").value.trim();
       const kwRaw = document.getElementById("newKeywords").value.trim();
       if (!nameVal || !urlVal) return;
 
@@ -1427,6 +2085,7 @@
         name: nameVal,
         keywords: kwArr.length ? kwArr : [normalizeText(nameVal)],
         url: urlVal,
+        image: imgVal,
         icon: "fa-gamepad",
         gradient: "linear-gradient(135deg, #9b59ff, #00d2ff)"
       });
@@ -1439,14 +2098,14 @@
 
     exportJsonBtn.addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(JSON.stringify(ITEMS, null, 2));
+        await navigator.clipboard.writeText(JSON.stringify({ profile: PROFILE, items: ITEMS }, null, 2));
         exportJsonBtn.textContent = "Đã copy JSON!";
         setTimeout(() => { exportJsonBtn.textContent = "Copy JSON"; }, 1500);
       } catch (e) {}
     });
 
     resetDefaultBtn.addEventListener("click", () => {
-      ITEMS = [...DEFAULT_ITEMS];
+      ITEMS = DEFAULT_ITEMS.map(item => ({ ...item }));
       saveItems();
       renderGrid(ITEMS);
       renderAdminList();
@@ -1487,6 +2146,8 @@
       }
     });
 
+    renderProfile();
+    loadMusicConfig();
     renderGrid(ITEMS);
   </script>
 </body>

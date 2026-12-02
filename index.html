@@ -25,6 +25,15 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
+    section[id],
+    div[id] {
+      scroll-margin-top: 20px;
+    }
+
     body {
       background: radial-gradient(circle at 65% 12%, rgba(138, 43, 226, 0.25), transparent 45%),
                   radial-gradient(circle at 20% 50%, rgba(72, 52, 212, 0.18), transparent 50%),
@@ -41,14 +50,12 @@
       color: inherit;
     }
 
-    /* Layout khung chính */
     .app-shell {
       display: flex;
       flex: 1;
       min-height: calc(100vh - 64px);
     }
 
-    /* Sidebar trái */
     .sidebar {
       width: 240px;
       background: linear-gradient(180deg, #120b24 0%, #0b0717 100%);
@@ -76,6 +83,7 @@
       object-fit: cover;
       border: 2px solid var(--accent-purple);
       box-shadow: 0 0 14px rgba(155, 89, 255, 0.45);
+      background: #1a1233;
     }
 
     .brand-title {
@@ -120,7 +128,6 @@
       color: #c58cff;
     }
 
-    /* Nội dung phải */
     .main-content {
       flex: 1;
       padding: 18px 24px 36px;
@@ -129,7 +136,6 @@
       width: 100%;
     }
 
-    /* Topbar */
     .topbar {
       display: flex;
       align-items: center;
@@ -171,7 +177,6 @@
       box-shadow: 0 0 12px rgba(0, 210, 255, 0.14);
     }
 
-    /* Ô tìm kiếm + gợi ý thông minh */
     .search-wrapper {
       position: relative;
       flex: 1;
@@ -276,6 +281,7 @@
       place-items: center;
       font-size: 13px;
       color: #fff;
+      flex-shrink: 0;
     }
 
     .suggest-name {
@@ -291,6 +297,7 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-weight: 600;
+      flex-shrink: 0;
     }
 
     .suggest-empty {
@@ -300,7 +307,6 @@
       text-align: center;
     }
 
-    /* Thẻ thông tin cá nhân + 4 kênh liên kết */
     .profile-strip {
       background: linear-gradient(135deg, rgba(28, 18, 56, 0.92), rgba(17, 11, 36, 0.95));
       border: 1px solid rgba(155, 89, 255, 0.3);
@@ -327,6 +333,8 @@
       object-fit: cover;
       border: 2px solid var(--accent-cyan);
       box-shadow: 0 0 16px rgba(0, 210, 255, 0.28);
+      background: #1a1233;
+      flex-shrink: 0;
     }
 
     .profile-sub {
@@ -365,6 +373,7 @@
       flex-direction: column;
       align-items: center;
       gap: 6px;
+      min-width: 64px;
       transition: transform 0.2s ease;
     }
 
@@ -392,14 +401,14 @@
       font-size: 11.5px;
       font-weight: 600;
       color: #d6cff0;
+      text-align: center;
     }
 
-    /* Hero Banner */
     .hero-banner {
       position: relative;
       border-radius: 18px;
       overflow: hidden;
-      min-height: 255px;
+      min-height: 245px;
       border: 1px solid rgba(155, 89, 255, 0.35);
       background: linear-gradient(95deg, rgba(10, 6, 24, 0.94) 0%, rgba(28, 12, 62, 0.72) 52%, rgba(10, 6, 24, 0.88) 100%),
                   linear-gradient(120deg, #1a0b36 0%, #3b1478 55%, #120826 100%);
@@ -455,20 +464,19 @@
     }
 
     .hero-badge-art {
-      width: 120px;
-      height: 120px;
+      width: 112px;
+      height: 112px;
       border-radius: 24px;
       background: radial-gradient(circle at 30% 30%, rgba(155, 89, 255, 0.35), rgba(15, 9, 34, 0.85));
       border: 1px solid rgba(155, 89, 255, 0.4);
       display: grid;
       place-items: center;
-      font-size: 46px;
+      font-size: 44px;
       color: #e0aaff;
       box-shadow: 0 0 28px rgba(155, 89, 255, 0.28);
       flex-shrink: 0;
     }
 
-    /* Section header */
     .section-header {
       display: flex;
       align-items: center;
@@ -496,7 +504,6 @@
       font-weight: 600;
     }
 
-    /* Grid danh sách game */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -586,12 +593,11 @@
       filter: brightness(1.15);
     }
 
-    /* Footer gọn */
     .footer-bar {
-      height: 64px;
+      min-height: 64px;
       background: #0b0717;
       border-top: 1px solid rgba(155, 89, 255, 0.2);
-      padding: 0 28px;
+      padding: 12px 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -618,7 +624,6 @@
       color: #ffffff;
     }
 
-    /* Responsive */
     @media (max-width: 860px) {
       .mobile-toggle {
         display: inline-grid;
@@ -648,15 +653,35 @@
         font-size: 36px;
       }
     }
+
+    @media (max-width: 480px) {
+      .main-content {
+        padding: 14px 14px 28px;
+      }
+
+      .search-wrapper {
+        max-width: 100%;
+        width: 100%;
+      }
+
+      .social-row {
+        gap: 12px;
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .social-pill {
+        min-width: 56px;
+      }
+    }
   </style>
 </head>
 <body>
 
   <div class="app-shell">
-    <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
       <div class="brand-logo">
-        <img src="avatar.png" alt="Nguyen Bang" />
+        <img src="avatar.png" alt="Nguyen Bang" onerror="this.style.display='none'" />
         <span class="brand-title">Nguyen Bang</span>
       </div>
 
@@ -665,7 +690,7 @@
           <i class="fa-solid fa-house"></i>
           <span>Trang Chủ</span>
         </a>
-        <a href="#danh-sach-game" class="side-link" id="focusGameList">
+        <a href="#danh-sach-game" class="side-link">
           <i class="fa-solid fa-gamepad"></i>
           <span>Menu Game</span>
         </a>
@@ -676,9 +701,7 @@
       </nav>
     </aside>
 
-    <!-- Main Area -->
     <div class="main-content" id="top">
-      <!-- Top Header -->
       <header class="topbar">
         <div class="topbar-left">
           <button class="mobile-toggle" id="mobileToggle" aria-label="Mở menu">
@@ -690,7 +713,6 @@
           </div>
         </div>
 
-        <!-- Ô tìm kiếm có gợi ý tên gần giống / ký tự -->
         <div class="search-wrapper">
           <div class="search-box">
             <i class="fa-solid fa-magnifying-glass"></i>
@@ -708,10 +730,9 @@
         </div>
       </header>
 
-      <!-- Thông tin cá nhân + 4 kênh liên kết -->
       <section class="profile-strip" id="lien-he">
         <div class="profile-identity">
-          <img src="avatar.png" alt="Nguyen Bang Avatar" class="profile-avatar" />
+          <img src="avatar.png" alt="Nguyen Bang Avatar" class="profile-avatar" onerror="this.style.display='none'" />
           <div>
             <span class="profile-sub">Nguyen Bang 👑</span>
             <h1 class="profile-name">
@@ -748,7 +769,6 @@
         </div>
       </section>
 
-      <!-- Hero Banner -->
       <section class="hero-banner">
         <div class="hero-text">
           <div class="hero-script">Nguyen Bang</div>
@@ -763,7 +783,6 @@
         </div>
       </section>
 
-      <!-- Danh sách game & dịch vụ -->
       <section id="danh-sach-game">
         <div class="section-header">
           <h2 class="section-title">
@@ -778,7 +797,6 @@
     </div>
   </div>
 
-  <!-- Footer -->
   <footer class="footer-bar">
     <div class="footer-brand">Nguyen Bang</div>
     <div>&copy; 2026 Nguyen Bang. All rights reserved.</div>
@@ -790,7 +808,6 @@
   </footer>
 
   <script>
-    // Danh sách đúng các game & dịch vụ của bạn
     const ITEMS = [
       {
         id: "lq",
@@ -874,7 +891,6 @@
       }
     ];
 
-    // Bỏ dấu tiếng Việt để hỗ trợ tìm kiếm gần đúng hoặc gõ không dấu
     function normalizeText(str) {
       return str
         .toLowerCase()
@@ -884,35 +900,34 @@
         .trim();
     }
 
-    // Tính điểm khớp tên gần giống / ký tự con
     function scoreItem(item, rawQuery) {
       const q = normalizeText(rawQuery);
       if (!q) return 1;
 
       const normName = normalizeText(item.name);
-      const compactName = normName.replace(/[^a-z0-9]/g, "");
-      const compactQ = q.replace(/[^a-z0-9]/g, "");
       const kwList = item.keywords.map(k => normalizeText(k));
+      const allTargets = [normName, ...kwList];
 
-      // Khớp trực tiếp
-      if (normName.includes(q)) return 100;
-      if (compactQ && compactName.includes(compactQ)) return 90;
-      if (kwList.some(k => k.includes(q) || (compactQ && k.includes(compactQ)))) return 85;
+      if (allTargets.some(t => t.includes(q))) return 100;
 
-      // Khớp từng từ
       const words = q.split(/\s+/).filter(Boolean);
-      if (words.length > 0 && words.every(w => normName.includes(w) || kwList.some(k => k.includes(w)))) {
-        return 75;
+      const targetWords = allTargets.flatMap(t => t.split(/[^a-z0-9]+/).filter(Boolean));
+
+      if (words.length > 0 && words.every(w => targetWords.some(tw => tw.startsWith(w)))) {
+        return 80;
       }
 
-      // Khớp ký tự theo thứ tự (ví dụ gõ "lq" -> "lien quan", "rblx" -> "roblox")
-      let pos = 0;
-      for (const ch of compactQ) {
-        const found = compactName.indexOf(ch, pos);
-        if (found === -1) return 0;
-        pos = found + 1;
+      const initials = normName
+        .split(/[^a-z0-9]+/)
+        .filter(Boolean)
+        .map(w => w[0])
+        .join("");
+
+      if (q.length >= 2 && initials.includes(q)) {
+        return 70;
       }
-      return compactQ.length >= 2 ? 55 : 35;
+
+      return 0;
     }
 
     const gamesGrid = document.getElementById("gamesGrid");
@@ -928,7 +943,7 @@
       if (list.length === 0) {
         gamesGrid.innerHTML = `
           <div style="grid-column: 1 / -1; background: #140d29; border: 1px solid rgba(155,89,255,0.25); border-radius: 14px; padding: 24px; text-align: center; color: #a69ec7;">
-            Không tìm thấy game khớp với từ khoá. Hãy thử gõ tên hoặc vài ký tự gần giống.
+            Không tìm thấy game khớp với từ khoá. Hãy thử gõ tên hoặc vài ký tự đầu.
           </div>
         `;
         return;
@@ -1034,7 +1049,6 @@
       }
     });
 
-    // Đồng hồ thời gian thực
     function updateClock() {
       const now = new Date();
       const h = String(now.getHours()).padStart(2, "0");
@@ -1045,11 +1059,21 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Sidebar mobile
     const sidebar = document.getElementById("sidebar");
     const mobileToggle = document.getElementById("mobileToggle");
-    mobileToggle.addEventListener("click", () => {
+    mobileToggle.addEventListener("click", (e) => {
+      e.stopPropagation();
       sidebar.classList.toggle("open");
+    });
+
+    document.querySelectorAll(".side-link").forEach(link => {
+      link.addEventListener("click", () => {
+        document.querySelectorAll(".side-link").forEach(l => l.classList.remove("active"));
+        link.classList.add("active");
+        if (window.innerWidth <= 860) {
+          sidebar.classList.remove("open");
+        }
+      });
     });
 
     document.addEventListener("click", (e) => {
@@ -1058,7 +1082,6 @@
       }
     });
 
-    // Render ban đầu
     renderGrid(ITEMS);
   </script>
 </body>

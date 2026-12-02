@@ -593,6 +593,118 @@
       filter: brightness(1.15);
     }
 
+    /* Bảng quản lý khi nhập đúng mật khẩu */
+    .admin-panel {
+      display: none;
+      margin-top: 28px;
+      background: #150d2b;
+      border: 1px solid rgba(0, 210, 255, 0.45);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    .admin-panel.open {
+      display: block;
+    }
+
+    .admin-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .admin-top h3 {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--accent-cyan);
+    }
+
+    .admin-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .admin-input {
+      background: #0c071b;
+      border: 1px solid rgba(155, 89, 255, 0.35);
+      border-radius: 9px;
+      padding: 9px 12px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .admin-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .admin-btn {
+      background: linear-gradient(90deg, #8e44ad, #5f27cd);
+      border: none;
+      border-radius: 9px;
+      padding: 9px 14px;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .admin-btn.secondary {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #0d081d;
+      border: 1px solid rgba(155, 89, 255, 0.2);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+
+    .admin-row-info {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .admin-row-info span {
+      color: var(--text-muted);
+      font-size: 12px;
+      margin-left: 8px;
+    }
+
+    .del-btn {
+      background: rgba(214, 48, 49, 0.2);
+      border: 1px solid rgba(214, 48, 49, 0.5);
+      color: #ff7675;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Footer thay cụm link cũ bằng Admin quản lí -> Mục quản lí */
     .footer-bar {
       min-height: 64px;
       background: #0b0717;
@@ -614,14 +726,112 @@
       color: #e0aaff;
     }
 
-    .footer-links {
+    .admin-trigger-wrap {
       display: flex;
       align-items: center;
-      gap: 18px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .footer-links a:hover {
+    .admin-role-label {
+      color: #c8bfe7;
+      font-weight: 600;
+    }
+
+    .admin-sep {
+      color: rgba(255, 255, 255, 0.22);
+    }
+
+    .admin-open-btn {
+      background: rgba(155, 89, 255, 0.16);
+      border: 1px solid rgba(155, 89, 255, 0.45);
       color: #ffffff;
+      font-size: 13px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .admin-open-btn:hover {
+      background: rgba(155, 89, 255, 0.3);
+      border-color: var(--accent-cyan);
+    }
+
+    /* Modal mật khẩu */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 3, 12, 0.72);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 999;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: #160e2e;
+      border: 1px solid rgba(155, 89, 255, 0.45);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-card p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .modal-input {
+      width: 100%;
+      background: #0c071b;
+      border: 1px solid rgba(155, 89, 255, 0.4);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .modal-input:focus {
+      border-color: var(--accent-cyan);
+    }
+
+    .modal-error {
+      min-height: 18px;
+      font-size: 12.5px;
+      color: #ff7675;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     @media (max-width: 860px) {
@@ -794,21 +1004,69 @@
 
         <div class="games-grid" id="gamesGrid"></div>
       </section>
+
+      <!-- Khu vực Mục quản lí (chỉ mở khi nhập đúng mật khẩu) -->
+      <section class="admin-panel" id="adminPanel">
+        <div class="admin-top">
+          <h3><i class="fa-solid fa-shield-halved"></i> Mục quản lí</h3>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="admin-btn secondary" id="exportJsonBtn">Copy JSON</button>
+            <button type="button" class="admin-btn secondary" id="resetDefaultBtn">Khôi phục gốc</button>
+            <button type="button" class="admin-btn secondary" id="lockAdminBtn">Khoá lại</button>
+          </div>
+        </div>
+
+        <form class="admin-form" id="addItemForm">
+          <input type="text" class="admin-input" id="newName" placeholder="Tên menu game (VD: Menu Aimbot)" required />
+          <input type="url" class="admin-input" id="newUrl" placeholder="Link trang (https://...)" required />
+          <input type="text" class="admin-input" id="newKeywords" placeholder="Từ khoá gợi ý (VD: aim, fps)" />
+          <button type="submit" class="admin-btn">+ Thêm vào danh sách</button>
+        </form>
+
+        <div class="admin-list" id="adminItemList"></div>
+      </section>
     </div>
   </div>
 
+  <!-- Footer: thay cụm link cũ bằng Admin quản lí -> Mục quản lí -->
   <footer class="footer-bar">
     <div class="footer-brand">Nguyen Bang</div>
     <div>&copy; 2026 Nguyen Bang. All rights reserved.</div>
-    <div class="footer-links">
-      <a href="#top">Trang Chủ</a>
-      <a href="#danh-sach-game">Menu Game</a>
-      <a href="#lien-he">Liên Hệ</a>
+    <div class="admin-trigger-wrap">
+      <span class="admin-role-label">Admin quản lí</span>
+      <span class="admin-sep">|</span>
+      <button type="button" class="admin-open-btn" id="openAdminModalBtn">
+        <i class="fa-solid fa-lock"></i>
+        <span>Mục quản lí</span>
+      </button>
     </div>
   </footer>
 
+  <!-- Modal nhập mật khẩu -->
+  <div class="modal-backdrop" id="passwordModal" aria-hidden="true">
+    <div class="modal-card">
+      <h3><i class="fa-solid fa-key" style="color: var(--accent-cyan);"></i> Mục quản lí</h3>
+      <p>Nhập mật khẩu để mở khu vực quản lý.</p>
+      <input
+        type="password"
+        class="modal-input"
+        id="adminPasswordInput"
+        placeholder="Nhập mật khẩu..."
+        autocomplete="off"
+      />
+      <div class="modal-error" id="passwordError"></div>
+      <div class="modal-actions">
+        <button type="button" class="admin-btn secondary" id="cancelModalBtn">Huỷ</button>
+        <button type="button" class="admin-btn" id="confirmPasswordBtn">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
   <script>
-    const ITEMS = [
+    const ADMIN_PASS = "banganh0911";
+    const STORAGE_KEY = "nb_hub_items_v1";
+
+    const DEFAULT_ITEMS = [
       {
         id: "lq",
         name: "Menu Liên Quân",
@@ -891,8 +1149,27 @@
       }
     ];
 
+    function loadItems() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return [...DEFAULT_ITEMS];
+    }
+
+    let ITEMS = loadItems();
+
+    function saveItems() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(ITEMS));
+      } catch (e) {}
+    }
+
     function normalizeText(str) {
-      return str
+      return String(str || "")
         .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -905,7 +1182,7 @@
       if (!q) return 1;
 
       const normName = normalizeText(item.name);
-      const kwList = item.keywords.map(k => normalizeText(k));
+      const kwList = (item.keywords || []).map(k => normalizeText(k));
       const allTargets = [normName, ...kwList];
 
       if (allTargets.some(t => t.includes(q))) return 100;
@@ -951,9 +1228,9 @@
 
       gamesGrid.innerHTML = list.map(item => `
         <article class="game-card">
-          <div class="game-banner" style="background: ${item.gradient};">
-            <i class="fa-solid ${item.icon}"></i>
-            <span class="game-code-pill">${item.keywords[0]}</span>
+          <div class="game-banner" style="background: ${item.gradient || 'linear-gradient(135deg, #8e44ad, #5f27cd)'};">
+            <i class="fa-solid ${item.icon || 'fa-gamepad'}"></i>
+            <span class="game-code-pill">${(item.keywords && item.keywords[0]) || 'menu'}</span>
           </div>
           <div class="game-footer">
             <h3 class="game-name">${item.name}</h3>
@@ -997,8 +1274,8 @@
       suggestDropdown.innerHTML = topSuggestions.map((entry, idx) => `
         <a href="${entry.item.url}" class="suggest-item" data-index="${idx}">
           <div class="suggest-left">
-            <div class="suggest-icon" style="background: ${entry.item.gradient};">
-              <i class="fa-solid ${entry.item.icon}"></i>
+            <div class="suggest-icon" style="background: ${entry.item.gradient || 'linear-gradient(135deg, #8e44ad, #5f27cd)'};">
+              <i class="fa-solid ${entry.item.icon || 'fa-gamepad'}"></i>
             </div>
             <span class="suggest-name">${entry.item.name}</span>
           </div>
@@ -1049,6 +1326,133 @@
       }
     });
 
+    // Mật khẩu & khu vực quản lý
+    const openAdminModalBtn = document.getElementById("openAdminModalBtn");
+    const passwordModal = document.getElementById("passwordModal");
+    const adminPasswordInput = document.getElementById("adminPasswordInput");
+    const passwordError = document.getElementById("passwordError");
+    const cancelModalBtn = document.getElementById("cancelModalBtn");
+    const confirmPasswordBtn = document.getElementById("confirmPasswordBtn");
+    const adminPanel = document.getElementById("adminPanel");
+    const lockAdminBtn = document.getElementById("lockAdminBtn");
+    const addItemForm = document.getElementById("addItemForm");
+    const adminItemList = document.getElementById("adminItemList");
+    const exportJsonBtn = document.getElementById("exportJsonBtn");
+    const resetDefaultBtn = document.getElementById("resetDefaultBtn");
+
+    function openPasswordModal() {
+      passwordError.textContent = "";
+      adminPasswordInput.value = "";
+      passwordModal.classList.add("open");
+      passwordModal.setAttribute("aria-hidden", "false");
+      setTimeout(() => adminPasswordInput.focus(), 50);
+    }
+
+    function closePasswordModal() {
+      passwordModal.classList.remove("open");
+      passwordModal.setAttribute("aria-hidden", "true");
+    }
+
+    function renderAdminList() {
+      adminItemList.innerHTML = ITEMS.map((item, idx) => `
+        <div class="admin-row">
+          <div class="admin-row-info">
+            <strong>${item.name}</strong>
+            <span>${item.url}</span>
+          </div>
+          <button type="button" class="del-btn" data-del-idx="${idx}">Xoá</button>
+        </div>
+      `).join("");
+
+      adminItemList.querySelectorAll("[data-del-idx]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-del-idx"));
+          ITEMS.splice(i, 1);
+          saveItems();
+          renderGrid(ITEMS);
+          renderAdminList();
+        });
+      });
+    }
+
+    function verifyAdminPassword() {
+      const entered = adminPasswordInput.value;
+      if (entered === ADMIN_PASS) {
+        closePasswordModal();
+        adminPanel.classList.add("open");
+        renderAdminList();
+        adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        passwordError.textContent = "Mật khẩu không chính xác.";
+        adminPasswordInput.focus();
+      }
+    }
+
+    openAdminModalBtn.addEventListener("click", openPasswordModal);
+    cancelModalBtn.addEventListener("click", closePasswordModal);
+    confirmPasswordBtn.addEventListener("click", verifyAdminPassword);
+
+    adminPasswordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        verifyAdminPassword();
+      } else if (e.key === "Escape") {
+        closePasswordModal();
+      }
+    });
+
+    passwordModal.addEventListener("click", (e) => {
+      if (e.target === passwordModal) {
+        closePasswordModal();
+      }
+    });
+
+    lockAdminBtn.addEventListener("click", () => {
+      adminPanel.classList.remove("open");
+    });
+
+    addItemForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameVal = document.getElementById("newName").value.trim();
+      const urlVal = document.getElementById("newUrl").value.trim();
+      const kwRaw = document.getElementById("newKeywords").value.trim();
+      if (!nameVal || !urlVal) return;
+
+      const kwArr = kwRaw
+        ? kwRaw.split(",").map(s => normalizeText(s)).filter(Boolean)
+        : [normalizeText(nameVal)];
+
+      ITEMS.push({
+        id: "custom_" + Date.now(),
+        name: nameVal,
+        keywords: kwArr.length ? kwArr : [normalizeText(nameVal)],
+        url: urlVal,
+        icon: "fa-gamepad",
+        gradient: "linear-gradient(135deg, #9b59ff, #00d2ff)"
+      });
+
+      saveItems();
+      renderGrid(ITEMS);
+      renderAdminList();
+      addItemForm.reset();
+    });
+
+    exportJsonBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(JSON.stringify(ITEMS, null, 2));
+        exportJsonBtn.textContent = "Đã copy JSON!";
+        setTimeout(() => { exportJsonBtn.textContent = "Copy JSON"; }, 1500);
+      } catch (e) {}
+    });
+
+    resetDefaultBtn.addEventListener("click", () => {
+      ITEMS = [...DEFAULT_ITEMS];
+      saveItems();
+      renderGrid(ITEMS);
+      renderAdminList();
+    });
+
+    // Đồng hồ thời gian thực
     function updateClock() {
       const now = new Date();
       const h = String(now.getHours()).padStart(2, "0");
@@ -1059,6 +1463,7 @@
     setInterval(updateClock, 1000);
     updateClock();
 
+    // Sidebar mobile
     const sidebar = document.getElementById("sidebar");
     const mobileToggle = document.getElementById("mobileToggle");
     mobileToggle.addEventListener("click", (e) => {

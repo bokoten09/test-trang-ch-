@@ -664,7 +664,6 @@
       filter: brightness(1.15);
     }
 
-    /* Khu vực Mục quản lí */
     .admin-panel {
       display: none;
       margin-top: 28px;
@@ -759,6 +758,12 @@
       grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 10px;
       align-items: center;
+    }
+
+    .music-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
     }
 
     .file-pick-label {
@@ -913,7 +918,6 @@
       cursor: pointer;
     }
 
-    /* Footer */
     .footer-bar {
       min-height: 64px;
       background: #0b0717;
@@ -971,7 +975,6 @@
       border-color: var(--accent-cyan);
     }
 
-    /* Modal mật khẩu */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1097,7 +1100,7 @@
 </head>
 <body>
 
-  <audio id="bgMusicPlayer" loop preload="none"></audio>
+  <audio id="bgMusicPlayer" loop autoplay playsinline preload="auto"></audio>
   <input type="file" id="perItemImageInput" accept="image/*" style="display: none;" />
 
   <div class="app-shell">
@@ -1200,7 +1203,6 @@
         <div class="games-grid" id="gamesGrid"></div>
       </section>
 
-      <!-- Khu vực Mục quản lí -->
       <section class="admin-panel" id="adminPanel">
         <div class="admin-top">
           <h3><i class="fa-solid fa-shield-halved"></i> Mục quản lí</h3>
@@ -1211,7 +1213,6 @@
           </div>
         </div>
 
-        <!-- Phần sửa thông tin & 4 kênh liên kết -->
         <div class="admin-sub-box">
           <div class="admin-sub-title">
             <div class="admin-sub-title-left">
@@ -1238,28 +1239,29 @@
           <div class="social-edit-list" id="socialEditList"></div>
         </div>
 
-        <!-- Phần nhạc trang chủ -->
         <div class="admin-sub-box">
           <div class="admin-sub-title">
             <div class="admin-sub-title-left">
               <i class="fa-solid fa-music" style="color: var(--accent-cyan);"></i>
-              <span>Nhạc trang chủ</span>
+              <span>Nhạc trang chủ (tự bật khi vào web)</span>
             </div>
           </div>
           <div class="music-controls-row">
             <input type="text" class="admin-input" id="musicTitleInput" placeholder="Tên bài nhạc (VD: Nhạc nền)" />
-            <input type="text" class="admin-input" id="musicUrlInput" placeholder="Link nhạc (.mp3 / .ogg)..." />
+            <input type="text" class="admin-input" id="musicUrlInput" placeholder="Link hoặc tên file .mp3 (VD: nhac.mp3)..." />
             <label class="file-pick-label" for="musicFileInput">
               <i class="fa-solid fa-upload"></i>
-              <span>Tải file nhạc lên</span>
+              <span>Chọn file .mp3</span>
             </label>
-            <input type="file" id="musicFileInput" accept="audio/*" style="display: none;" />
-            <button type="button" class="admin-btn" id="saveMusicBtn">Lưu nhạc</button>
+            <input type="file" id="musicFileInput" accept=".mp3,audio/mpeg,audio/*" style="display: none;" />
+            <button type="button" class="admin-btn" id="saveMusicBtn">Lưu &amp; Tự bật</button>
             <button type="button" class="admin-btn secondary" id="clearMusicBtn">Xoá nhạc</button>
           </div>
+          <p class="music-hint">
+            Gợi ý: Nếu đăng lên GitHub Pages, hãy upload file <code>.mp3</code> lên cùng thư mục rồi nhập tên file (VD: <code>nhac.mp3</code>) hoặc dán link <code>.mp3</code> để khách truy cập đều nghe tự động.
+          </p>
         </div>
 
-        <!-- Phần thêm menu & chỉnh sửa ảnh từng menu -->
         <div class="admin-sub-box">
           <div class="admin-sub-title">
             <div class="admin-sub-title-left">
@@ -1282,7 +1284,6 @@
     </div>
   </div>
 
-  <!-- Footer -->
   <footer class="footer-bar">
     <div class="footer-brand js-brand-title">Nguyen Bang</div>
     <div>&copy; 2026 Nguyen Bang. All rights reserved.</div>
@@ -1296,7 +1297,6 @@
     </div>
   </footer>
 
-  <!-- Modal mật khẩu -->
   <div class="modal-backdrop" id="passwordModal" aria-hidden="true">
     <div class="modal-card">
       <h3><i class="fa-solid fa-key" style="color: var(--accent-cyan);"></i> Mục quản lí</h3>
@@ -1319,7 +1319,7 @@
   <script>
     const ADMIN_PASS = "banganh0911";
     const STORAGE_KEY = "nb_hub_items_v2";
-    const MUSIC_KEY = "nb_hub_music_v1";
+    const MUSIC_KEY = "nb_hub_music_v2";
     const PROFILE_KEY = "nb_hub_profile_v1";
 
     const DEFAULT_PROFILE = {
@@ -1746,7 +1746,7 @@
       }
     });
 
-    // Nhạc trang chủ
+    // Nhạc trang chủ tự bật khi vào web
     const bgMusicPlayer = document.getElementById("bgMusicPlayer");
     const musicPill = document.getElementById("musicPill");
     const musicToggleBtn = document.getElementById("musicToggleBtn");
@@ -1759,8 +1759,32 @@
     const clearMusicBtn = document.getElementById("clearMusicBtn");
 
     let pendingUploadedAudio = "";
+    let userPausedMusic = false;
 
-    function applyMusicConfig(cfg) {
+    function tryAutoPlayMusic() {
+      if (!bgMusicPlayer.src || userPausedMusic) return;
+      bgMusicPlayer.play().then(() => {
+        musicToggleIcon.className = "fa-solid fa-pause";
+      }).catch(() => {
+        musicToggleIcon.className = "fa-solid fa-play";
+      });
+    }
+
+    function bindUnlockOnce() {
+      const unlockHandler = () => {
+        if (bgMusicPlayer.src && bgMusicPlayer.paused && !userPausedMusic) {
+          bgMusicPlayer.play().then(() => {
+            musicToggleIcon.className = "fa-solid fa-pause";
+          }).catch(() => {});
+        }
+        document.removeEventListener("pointerdown", unlockHandler);
+        document.removeEventListener("keydown", unlockHandler);
+      };
+      document.addEventListener("pointerdown", unlockHandler, { once: true });
+      document.addEventListener("keydown", unlockHandler, { once: true });
+    }
+
+    function applyMusicConfig(cfg, shouldAutoPlay = true) {
       if (!cfg || !cfg.src) {
         bgMusicPlayer.pause();
         bgMusicPlayer.removeAttribute("src");
@@ -1768,10 +1792,17 @@
         musicToggleIcon.className = "fa-solid fa-play";
         return;
       }
+      userPausedMusic = false;
       bgMusicPlayer.src = cfg.src;
+      bgMusicPlayer.load();
       musicTrackLabel.textContent = cfg.title || "Nhạc trang chủ";
       musicPill.classList.add("has-track");
       musicToggleIcon.className = "fa-solid fa-play";
+
+      if (shouldAutoPlay) {
+        tryAutoPlayMusic();
+        bindUnlockOnce();
+      }
     }
 
     function loadMusicConfig() {
@@ -1784,7 +1815,7 @@
             if (!cfg.src.startsWith("data:")) {
               musicUrlInput.value = cfg.src;
             }
-            applyMusicConfig(cfg);
+            applyMusicConfig(cfg, true);
           }
         }
       } catch (e) {}
@@ -1799,7 +1830,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         pendingUploadedAudio = String(reader.result || "");
-        musicUrlInput.value = "[File nhạc đã tải lên]";
+        musicUrlInput.value = "[File MP3 đã chọn]";
       };
       reader.readAsDataURL(file);
     });
@@ -1807,7 +1838,7 @@
     saveMusicBtn.addEventListener("click", () => {
       const title = musicTitleInput.value.trim() || "Nhạc trang chủ";
       const urlVal = musicUrlInput.value.trim();
-      const src = pendingUploadedAudio || (urlVal && urlVal !== "[File nhạc đã tải lên]" ? urlVal : "");
+      const src = pendingUploadedAudio || (urlVal && urlVal !== "[File MP3 đã chọn]" ? urlVal : "");
       if (!src) return;
 
       const cfg = { title, src };
@@ -1815,33 +1846,39 @@
         localStorage.setItem(MUSIC_KEY, JSON.stringify(cfg));
       } catch (e) {}
       pendingUploadedAudio = "";
-      applyMusicConfig(cfg);
-      bgMusicPlayer.play().then(() => {
-        musicToggleIcon.className = "fa-solid fa-pause";
-      }).catch(() => {});
+      applyMusicConfig(cfg, true);
+      saveMusicBtn.textContent = "Đã lưu & bật!";
+      setTimeout(() => { saveMusicBtn.textContent = "Lưu & Tự bật"; }, 1400);
     });
 
     clearMusicBtn.addEventListener("click", () => {
       pendingUploadedAudio = "";
+      userPausedMusic = false;
       musicTitleInput.value = "";
       musicUrlInput.value = "";
       musicFileInput.value = "";
       try {
         localStorage.removeItem(MUSIC_KEY);
       } catch (e) {}
-      applyMusicConfig(null);
+      applyMusicConfig(null, false);
     });
 
     musicToggleBtn.addEventListener("click", () => {
       if (!bgMusicPlayer.src) return;
       if (bgMusicPlayer.paused) {
+        userPausedMusic = false;
         bgMusicPlayer.play().then(() => {
           musicToggleIcon.className = "fa-solid fa-pause";
         }).catch(() => {});
       } else {
+        userPausedMusic = true;
         bgMusicPlayer.pause();
         musicToggleIcon.className = "fa-solid fa-play";
       }
+    });
+
+    window.addEventListener("load", () => {
+      tryAutoPlayMusic();
     });
 
     // Mật khẩu, sửa thông tin & chỉnh sửa ảnh từng menu
@@ -2111,7 +2148,6 @@
       renderAdminList();
     });
 
-    // Đồng hồ thời gian thực
     function updateClock() {
       const now = new Date();
       const h = String(now.getHours()).padStart(2, "0");
@@ -2122,7 +2158,6 @@
     setInterval(updateClock, 1000);
     updateClock();
 
-    // Sidebar mobile
     const sidebar = document.getElementById("sidebar");
     const mobileToggle = document.getElementById("mobileToggle");
     mobileToggle.addEventListener("click", (e) => {

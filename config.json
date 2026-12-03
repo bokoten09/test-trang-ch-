@@ -48,11 +48,25 @@
     {
       "id": "test_game",
       "name": "Test Trang Chủ",
-      "keywords": ["test", "trang chu"],
+      "keywords": [
+        "test",
+        "trang chu"
+      ],
       "url": "https://bokoten09.github.io/trang-chu/",
       "image": "",
       "icon": "fa-gamepad",
       "gradient": "linear-gradient(135deg, #0984e3, #00cec9)"
+    },
+    {
+      "id": "custom_1796313448100",
+      "name": "kk",
+      "keywords": [
+        "kk"
+      ],
+      "url": "https://bokoten09.github.io/menu-play-together/",
+      "image": "kk",
+      "icon": "fa-gamepad",
+      "gradient": "linear-gradient(135deg, #9b59ff, #00d2ff)"
     }
   ]
 }

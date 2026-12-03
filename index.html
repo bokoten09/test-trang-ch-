@@ -766,6 +766,14 @@
       margin-top: 8px;
     }
 
+    .sync-status-msg {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent-cyan);
+      margin-top: 8px;
+      min-height: 18px;
+    }
+
     .file-pick-label {
       display: inline-flex;
       align-items: center;
@@ -774,7 +782,7 @@
       background: rgba(155, 89, 255, 0.18);
       border: 1px dashed rgba(155, 89, 255, 0.6);
       color: #fff;
-      border-radius: 99px;
+      border-radius: 9px;
       padding: 9px 12px;
       font-size: 12.5px;
       font-weight: 600;
@@ -1207,10 +1215,29 @@
         <div class="admin-top">
           <h3><i class="fa-solid fa-shield-halved"></i> Mục quản lí</h3>
           <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="admin-btn" id="pushGitHubBtn">Lưu lên GitHub</button>
             <button type="button" class="admin-btn secondary" id="exportJsonBtn">Copy JSON</button>
             <button type="button" class="admin-btn secondary" id="resetDefaultBtn">Khôi phục gốc</button>
             <button type="button" class="admin-btn secondary" id="lockAdminBtn">Khoá lại</button>
           </div>
+        </div>
+
+        <div class="admin-sub-box">
+          <div class="admin-sub-title">
+            <div class="admin-sub-title-left">
+              <i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-cyan);"></i>
+              <span>Lưu trực tiếp lên GitHub (config.json) cho mọi thiết bị</span>
+            </div>
+            <button type="button" class="admin-btn small" id="pushGitHubBtnInner">Lưu lên GitHub</button>
+          </div>
+          <div class="info-edit-grid">
+            <input type="text" class="admin-input" id="ghOwnerInput" placeholder="GitHub Owner (VD: bokoten09)" />
+            <input type="text" class="admin-input" id="ghRepoInput" placeholder="Tên Repo (VD: bokoten09.github.io)" />
+            <input type="text" class="admin-input" id="ghBranchInput" placeholder="Nhánh (main hoặc master)" />
+            <input type="text" class="admin-input" id="ghPathInput" placeholder="Đường dẫn file (config.json)" />
+            <input type="password" class="admin-input" id="ghTokenInput" placeholder="GitHub Token (Contents: Read & write)" />
+          </div>
+          <div class="sync-status-msg" id="ghSyncStatus"></div>
         </div>
 
         <div class="admin-sub-box">
@@ -1221,7 +1248,7 @@
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button type="button" class="admin-btn small secondary" id="resetInfoBtn">Khôi phục thông tin</button>
-              <button type="button" class="admin-btn small" id="saveInfoBtn">Lưu thông tin tạm</button>
+              <button type="button" class="admin-btn small" id="saveInfoBtn">Lưu thông tin</button>
             </div>
           </div>
 
@@ -1321,8 +1348,8 @@
     const STORAGE_KEY = "nb_hub_items_v2";
     const MUSIC_KEY = "nb_hub_music_v2";
     const PROFILE_KEY = "nb_hub_profile_v1";
+    const GH_CFG_KEY = "nb_hub_gh_sync_v1";
 
-    // LINK NGUỒN DỮ LIỆU ĐỒNG BỘ CHO TẤT CẢ MÁY (Tự lấy file config.json cùng thư mục)
     const REMOTE_CONFIG_URL = "./config.json";
 
     const DEFAULT_PROFILE = {
@@ -1335,7 +1362,7 @@
         {
           id: "acc_chinh",
           label: "Acc chính",
-          url: "https://tiktok.com",
+          url: "THAY_LINK_ACC_CHINH_O_DAY",
           iconClass: "fa-brands fa-tiktok",
           circleClass: "s-tiktok",
           textIcon: ""
@@ -1343,7 +1370,7 @@
         {
           id: "nhom_lay_file",
           label: "Nhóm lấy file",
-          url: "https://t.me",
+          url: "THAY_LINK_NHOM_LAY_FILE_O_DAY",
           iconClass: "fa-brands fa-telegram",
           circleClass: "s-telegram",
           textIcon: ""
@@ -1651,7 +1678,7 @@
           ${renderBannerVisual(item)}
           <div class="game-footer">
             <h3 class="game-name">${item.name}</h3>
-            <a href="${item.url}" class="btn-access" target="_blank">
+            <a href="${item.url}" class="btn-access" target="_blank" rel="noopener noreferrer">
               <span>Truy Cập Ngay</span>
               <i class="fa-solid fa-chevron-right"></i>
             </a>
@@ -1694,7 +1721,7 @@
           : `<i class="fa-solid ${entry.item.icon || 'fa-gamepad'}"></i>`;
 
         return `
-          <a href="${entry.item.url}" class="suggest-item" data-index="${idx}" target="_blank">
+          <a href="${entry.item.url}" class="suggest-item" data-index="${idx}" target="_blank" rel="noopener noreferrer">
             <div class="suggest-left">
               <div class="suggest-icon" style="background: ${entry.item.gradient || 'linear-gradient(135deg, #8e44ad, #5f27cd)'};">
                 ${iconHtml}
@@ -1887,6 +1914,146 @@
       tryAutoPlayMusic();
     });
 
+    // Lưu trực tiếp lên GitHub qua GitHub Contents API
+    const ghOwnerInput = document.getElementById("ghOwnerInput");
+    const ghRepoInput = document.getElementById("ghRepoInput");
+    const ghBranchInput = document.getElementById("ghBranchInput");
+    const ghPathInput = document.getElementById("ghPathInput");
+    const ghTokenInput = document.getElementById("ghTokenInput");
+    const ghSyncStatus = document.getElementById("ghSyncStatus");
+    const pushGitHubBtn = document.getElementById("pushGitHubBtn");
+    const pushGitHubBtnInner = document.getElementById("pushGitHubBtnInner");
+
+    function inferGitHubDefaults() {
+      const host = window.location.hostname || "";
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      let owner = "bokoten09";
+      let repo = "";
+      if (host.endsWith(".github.io")) {
+        owner = host.replace(".github.io", "");
+        repo = parts[0] ? parts[0] : host;
+      }
+      return {
+        owner,
+        repo,
+        branch: "main",
+        path: "config.json",
+        token: ""
+      };
+    }
+
+    function loadGitHubSyncConfig() {
+      const defaults = inferGitHubDefaults();
+      try {
+        const raw = localStorage.getItem(GH_CFG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return { ...defaults, ...parsed };
+        }
+      } catch (e) {}
+      return defaults;
+    }
+
+    function renderGitHubSyncEditor() {
+      const cfg = loadGitHubSyncConfig();
+      ghOwnerInput.value = cfg.owner || "";
+      ghRepoInput.value = cfg.repo || "";
+      ghBranchInput.value = cfg.branch || "main";
+      ghPathInput.value = cfg.path || "config.json";
+      ghTokenInput.value = cfg.token || "";
+    }
+
+    function saveGitHubSyncConfig() {
+      const cfg = {
+        owner: ghOwnerInput.value.trim(),
+        repo: ghRepoInput.value.trim(),
+        branch: ghBranchInput.value.trim() || "main",
+        path: ghPathInput.value.trim() || "config.json",
+        token: ghTokenInput.value.trim()
+      };
+      try {
+        localStorage.setItem(GH_CFG_KEY, JSON.stringify(cfg));
+      } catch (e) {}
+      return cfg;
+    }
+
+    function encodeUtf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i += 1) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    async function pushConfigToGitHub() {
+      const cfg = saveGitHubSyncConfig();
+      if (!cfg.owner || !cfg.repo || !cfg.token) {
+        ghSyncStatus.style.color = "#ff7675";
+        ghSyncStatus.textContent = "Vui lòng nhập đủ GitHub Owner, Tên Repo và GitHub Token.";
+        return;
+      }
+
+      ghSyncStatus.style.color = "#00d2ff";
+      ghSyncStatus.textContent = "Đang lưu lên GitHub...";
+      pushGitHubBtn.disabled = true;
+      pushGitHubBtnInner.disabled = true;
+
+      try {
+        const encodedPath = cfg.path.split("/").filter(Boolean).map(encodeURIComponent).join("/");
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+        const headers = {
+          "Authorization": `Bearer ${cfg.token}`,
+          "Accept": "application/vnd.github+json",
+          "Content-Type": "application/json"
+        };
+
+        let sha = null;
+        const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
+        if (getRes.ok) {
+          const fileInfo = await getRes.json();
+          sha = fileInfo.sha || null;
+        }
+
+        const exportData = {
+          profile: PROFILE,
+          music: currentMusicConfig || { title: "Nhạc trang chủ", src: "" },
+          items: ITEMS
+        };
+
+        const body = {
+          message: "Update config.json from Mục quản lí",
+          content: encodeUtf8ToBase64(JSON.stringify(exportData, null, 2) + "\n"),
+          branch: cfg.branch
+        };
+        if (sha) body.sha = sha;
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers,
+          body: JSON.stringify(body)
+        });
+
+        if (putRes.ok) {
+          ghSyncStatus.style.color = "#00e676";
+          ghSyncStatus.textContent = "Đã lưu thành công lên GitHub! Các máy khác tải lại trang sẽ thấy thay đổi.";
+        } else {
+          const errJson = await putRes.json().catch(() => ({}));
+          ghSyncStatus.style.color = "#ff7675";
+          ghSyncStatus.textContent = `Lỗi lưu GitHub (${putRes.status}): ${errJson.message || "Kiểm tra lại Token hoặc quyền ghi repo"}`;
+        }
+      } catch (err) {
+        ghSyncStatus.style.color = "#ff7675";
+        ghSyncStatus.textContent = `Lỗi kết nối khi lưu GitHub: ${err.message || err}`;
+      } finally {
+        pushGitHubBtn.disabled = false;
+        pushGitHubBtnInner.disabled = false;
+      }
+    }
+
+    pushGitHubBtn.addEventListener("click", pushConfigToGitHub);
+    pushGitHubBtnInner.addEventListener("click", pushConfigToGitHub);
+
     // Mật khẩu & Quản lý
     const openAdminModalBtn = document.getElementById("openAdminModalBtn");
     const passwordModal = document.getElementById("passwordModal");
@@ -1980,8 +2147,8 @@
       saveProfile();
       renderProfile();
       renderProfileEditor();
-      saveInfoBtn.textContent = "Đã lưu tạm!";
-      setTimeout(() => { saveInfoBtn.textContent = "Lưu thông tin tạm"; }, 1400);
+      saveInfoBtn.textContent = "Đã lưu!";
+      setTimeout(() => { saveInfoBtn.textContent = "Lưu thông tin"; }, 1400);
     });
 
     resetInfoBtn.addEventListener("click", () => {
@@ -2079,6 +2246,7 @@
       if (entered === ADMIN_PASS) {
         closePasswordModal();
         adminPanel.classList.add("open");
+        renderGitHubSyncEditor();
         renderProfileEditor();
         renderAdminList();
         adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2159,7 +2327,6 @@
       renderAdminList();
     });
 
-    // Hàm tự động tải cấu hình chung từ file config.json cho tất cả các máy
     async function syncFromRemoteConfig() {
       try {
         const res = await fetch(`${REMOTE_CONFIG_URL}?t=${Date.now()}`, { cache: "no-store" });
@@ -2174,15 +2341,20 @@
               ? remote.profile.socials
               : PROFILE.socials
           };
+          saveProfile();
           renderProfile();
         }
 
         if (Array.isArray(remote.items) && remote.items.length > 0) {
           ITEMS = remote.items;
+          saveItems();
           renderGrid(ITEMS);
         }
 
         if (remote.music && typeof remote.music === "object" && remote.music.src) {
+          try {
+            localStorage.setItem(MUSIC_KEY, JSON.stringify(remote.music));
+          } catch (e) {}
           musicTitleInput.value = remote.music.title || "";
           if (!remote.music.src.startsWith("data:")) {
             musicUrlInput.value = remote.music.src;

@@ -1346,7 +1346,7 @@
 
   <script>
     const ADMIN_PASS = "banganh0911";
-    const DEFAULT_GH_TOKEN = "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";
+    const DEFAULT_GH_TOKEN = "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";
     const STORAGE_KEY = "nb_hub_items_v2";
     const MUSIC_KEY = "nb_hub_music_v2";
     const PROFILE_KEY = "nb_hub_profile_v1";
@@ -1969,7 +1969,7 @@
           return {
             ...fallback,
             ...parsed,
-            token: (parsed && parsed.token && parsed.token.trim()) ? parsed.token.trim() : DEFAULT_GH_TOKEN
+            token: DEFAULT_GH_TOKEN
           };
         }
       } catch (e) {}
@@ -1982,7 +1982,7 @@
       ghRepoInput.value = cfg.repo || "";
       ghBranchInput.value = cfg.branch || "main";
       ghPathInput.value = cfg.path || "config.json";
-      ghTokenInput.value = cfg.token || DEFAULT_GH_TOKEN;
+      ghTokenInput.value = DEFAULT_GH_TOKEN;
     }
 
     function persistGhInputs() {

@@ -774,7 +774,7 @@
       background: rgba(155, 89, 255, 0.18);
       border: 1px dashed rgba(155, 89, 255, 0.6);
       color: #fff;
-      border-radius: 9px;
+      border-radius: 99px;
       padding: 9px 12px;
       font-size: 12.5px;
       font-weight: 600;
@@ -1221,7 +1221,7 @@
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
               <button type="button" class="admin-btn small secondary" id="resetInfoBtn">Khôi phục thông tin</button>
-              <button type="button" class="admin-btn small" id="saveInfoBtn">Lưu thông tin</button>
+              <button type="button" class="admin-btn small" id="saveInfoBtn">Lưu thông tin tạm</button>
             </div>
           </div>
 
@@ -1322,8 +1322,8 @@
     const MUSIC_KEY = "nb_hub_music_v2";
     const PROFILE_KEY = "nb_hub_profile_v1";
 
-    // Thay TEN_REPO_CUA_BAN bằng tên repository GitHub chứa file config.json
-    const REMOTE_CONFIG_URL = "https://raw.githubusercontent.com/bokoten09/TEN_REPO_CUA_BAN/main/config.json";
+    // LINK NGUỒN DỮ LIỆU ĐỒNG BỘ CHO TẤT CẢ MÁY (Tự lấy file config.json cùng thư mục)
+    const REMOTE_CONFIG_URL = "./config.json";
 
     const DEFAULT_PROFILE = {
       brandName: "Nguyen Bang",
@@ -1335,7 +1335,7 @@
         {
           id: "acc_chinh",
           label: "Acc chính",
-          url: "THAY_LINK_ACC_CHINH_O_DAY",
+          url: "https://tiktok.com",
           iconClass: "fa-brands fa-tiktok",
           circleClass: "s-tiktok",
           textIcon: ""
@@ -1343,7 +1343,7 @@
         {
           id: "nhom_lay_file",
           label: "Nhóm lấy file",
-          url: "THAY_LINK_NHOM_LAY_FILE_O_DAY",
+          url: "https://t.me",
           iconClass: "fa-brands fa-telegram",
           circleClass: "s-telegram",
           textIcon: ""
@@ -1651,7 +1651,7 @@
           ${renderBannerVisual(item)}
           <div class="game-footer">
             <h3 class="game-name">${item.name}</h3>
-            <a href="${item.url}" class="btn-access">
+            <a href="${item.url}" class="btn-access" target="_blank">
               <span>Truy Cập Ngay</span>
               <i class="fa-solid fa-chevron-right"></i>
             </a>
@@ -1694,7 +1694,7 @@
           : `<i class="fa-solid ${entry.item.icon || 'fa-gamepad'}"></i>`;
 
         return `
-          <a href="${entry.item.url}" class="suggest-item" data-index="${idx}">
+          <a href="${entry.item.url}" class="suggest-item" data-index="${idx}" target="_blank">
             <div class="suggest-left">
               <div class="suggest-icon" style="background: ${entry.item.gradient || 'linear-gradient(135deg, #8e44ad, #5f27cd)'};">
                 ${iconHtml}
@@ -1749,7 +1749,7 @@
       }
     });
 
-    // Nhạc trang chủ tự bật khi vào web
+    // Nhạc trang chủ
     const bgMusicPlayer = document.getElementById("bgMusicPlayer");
     const musicPill = document.getElementById("musicPill");
     const musicToggleBtn = document.getElementById("musicToggleBtn");
@@ -1887,7 +1887,7 @@
       tryAutoPlayMusic();
     });
 
-    // Mật khẩu, sửa thông tin & chỉnh sửa ảnh từng menu
+    // Mật khẩu & Quản lý
     const openAdminModalBtn = document.getElementById("openAdminModalBtn");
     const passwordModal = document.getElementById("passwordModal");
     const adminPasswordInput = document.getElementById("adminPasswordInput");
@@ -1980,8 +1980,8 @@
       saveProfile();
       renderProfile();
       renderProfileEditor();
-      saveInfoBtn.textContent = "Đã lưu!";
-      setTimeout(() => { saveInfoBtn.textContent = "Lưu thông tin"; }, 1400);
+      saveInfoBtn.textContent = "Đã lưu tạm!";
+      setTimeout(() => { saveInfoBtn.textContent = "Lưu thông tin tạm"; }, 1400);
     });
 
     resetInfoBtn.addEventListener("click", () => {
@@ -2159,8 +2159,8 @@
       renderAdminList();
     });
 
+    // Hàm tự động tải cấu hình chung từ file config.json cho tất cả các máy
     async function syncFromRemoteConfig() {
-      if (!REMOTE_CONFIG_URL || REMOTE_CONFIG_URL.includes("TEN_REPO_CUA_BAN")) return;
       try {
         const res = await fetch(`${REMOTE_CONFIG_URL}?t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) return;
@@ -2174,20 +2174,15 @@
               ? remote.profile.socials
               : PROFILE.socials
           };
-          saveProfile();
           renderProfile();
         }
 
         if (Array.isArray(remote.items) && remote.items.length > 0) {
           ITEMS = remote.items;
-          saveItems();
           renderGrid(ITEMS);
         }
 
         if (remote.music && typeof remote.music === "object" && remote.music.src) {
-          try {
-            localStorage.setItem(MUSIC_KEY, JSON.stringify(remote.music));
-          } catch (e) {}
           musicTitleInput.value = remote.music.title || "";
           if (!remote.music.src.startsWith("data:")) {
             musicUrlInput.value = remote.music.src;

@@ -766,12 +766,12 @@
       margin-top: 8px;
     }
 
-    .sync-status-msg {
+    .sync-status {
       font-size: 12.5px;
-      font-weight: 600;
-      color: var(--accent-cyan);
+      color: #c8bfe7;
       margin-top: 8px;
-      min-height: 18px;
+      line-height: 1.45;
+      word-break: break-word;
     }
 
     .file-pick-label {
@@ -1225,19 +1225,20 @@
         <div class="admin-sub-box">
           <div class="admin-sub-title">
             <div class="admin-sub-title-left">
-              <i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent-cyan);"></i>
-              <span>Lưu trực tiếp lên GitHub (config.json) cho mọi thiết bị</span>
+              <i class="fa-brands fa-github" style="color: var(--accent-cyan);"></i>
+              <span>Đồng bộ trực tiếp config.json lên GitHub</span>
             </div>
-            <button type="button" class="admin-btn small" id="pushGitHubBtnInner">Lưu lên GitHub</button>
           </div>
           <div class="info-edit-grid">
             <input type="text" class="admin-input" id="ghOwnerInput" placeholder="GitHub Owner (VD: bokoten09)" />
-            <input type="text" class="admin-input" id="ghRepoInput" placeholder="Tên Repo (VD: bokoten09.github.io)" />
-            <input type="text" class="admin-input" id="ghBranchInput" placeholder="Nhánh (main hoặc master)" />
-            <input type="text" class="admin-input" id="ghPathInput" placeholder="Đường dẫn file (config.json)" />
+            <input type="text" class="admin-input" id="ghRepoInput" placeholder="Tên Repo (VD: trang-chu)" />
+            <input type="text" class="admin-input" id="ghBranchInput" placeholder="Nhánh (VD: main)" />
+            <input type="text" class="admin-input" id="ghPathInput" placeholder="Đường dẫn file (VD: config.json)" />
             <input type="password" class="admin-input" id="ghTokenInput" placeholder="GitHub Token (Contents: Read & write)" />
           </div>
-          <div class="sync-status-msg" id="ghSyncStatus"></div>
+          <div class="sync-status" id="ghSyncStatus">
+            Điền đầy đủ Owner, Tên Repo, Nhánh, Đường dẫn file và Token rồi bấm <strong>Lưu lên GitHub</strong> để mọi thiết bị đều thấy cập nhật.
+          </div>
         </div>
 
         <div class="admin-sub-box">
@@ -1348,9 +1349,7 @@
     const STORAGE_KEY = "nb_hub_items_v2";
     const MUSIC_KEY = "nb_hub_music_v2";
     const PROFILE_KEY = "nb_hub_profile_v1";
-    const GH_CFG_KEY = "nb_hub_gh_sync_v1";
-
-    const REMOTE_CONFIG_URL = "./config.json";
+    const GH_CFG_KEY = "nb_hub_gh_cfg_v1";
 
     const DEFAULT_PROFILE = {
       brandName: "Nguyen Bang",
@@ -1362,7 +1361,7 @@
         {
           id: "acc_chinh",
           label: "Acc chính",
-          url: "THAY_LINK_ACC_CHINH_O_DAY",
+          url: "https://www.tiktok.com/@nguyenbang0990?_r=1&_t=ZS-9BvHMv29mEv",
           iconClass: "fa-brands fa-tiktok",
           circleClass: "s-tiktok",
           textIcon: ""
@@ -1370,7 +1369,7 @@
         {
           id: "nhom_lay_file",
           label: "Nhóm lấy file",
-          url: "THAY_LINK_NHOM_LAY_FILE_O_DAY",
+          url: "https://t.me/+dTTJX3YQ7cwyNzk1",
           iconClass: "fa-brands fa-telegram",
           circleClass: "s-telegram",
           textIcon: ""
@@ -1393,94 +1392,6 @@
         }
       ]
     };
-
-    function loadProfile() {
-      try {
-        const raw = localStorage.getItem(PROFILE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object") {
-            return {
-              ...DEFAULT_PROFILE,
-              ...parsed,
-              socials: Array.isArray(parsed.socials) && parsed.socials.length === 4
-                ? parsed.socials
-                : DEFAULT_PROFILE.socials.map(s => ({ ...s }))
-            };
-          }
-        }
-      } catch (e) {}
-      return {
-        ...DEFAULT_PROFILE,
-        socials: DEFAULT_PROFILE.socials.map(s => ({ ...s }))
-      };
-    }
-
-    let PROFILE = loadProfile();
-    let pendingAvatarData = "";
-
-    function saveProfile() {
-      try {
-        localStorage.setItem(PROFILE_KEY, JSON.stringify(PROFILE));
-      } catch (e) {}
-    }
-
-    const socialRowEl = document.getElementById("socialRow");
-    const socialEditListEl = document.getElementById("socialEditList");
-
-    function renderProfile() {
-      document.querySelectorAll(".js-brand-title").forEach(el => {
-        el.textContent = PROFILE.brandName || DEFAULT_PROFILE.brandName;
-      });
-      document.getElementById("displaySubTag").textContent = PROFILE.subTag || DEFAULT_PROFILE.subTag;
-      document.getElementById("displayProfileName").textContent = PROFILE.profileName || DEFAULT_PROFILE.profileName;
-      document.getElementById("displayHeroSubtitle").textContent = PROFILE.heroSubtitle || DEFAULT_PROFILE.heroSubtitle;
-
-      const avatarSrc = PROFILE.avatar || "avatar.png";
-      document.querySelectorAll(".js-avatar-img").forEach(img => {
-        img.style.display = "";
-        img.src = avatarSrc;
-      });
-
-      socialRowEl.innerHTML = PROFILE.socials.map(soc => {
-        const inner = soc.textIcon
-          ? soc.textIcon
-          : `<i class="${soc.iconClass || "fa-solid fa-link"}"></i>`;
-        return `
-          <a href="${soc.url || "#"}" target="_blank" rel="noopener noreferrer" class="social-pill">
-            <div class="social-circle ${soc.circleClass || "s-zalo-me"}">${inner}</div>
-            <span class="social-caption">${soc.label || ""}</span>
-          </a>
-        `;
-      }).join("");
-    }
-
-    function renderProfileEditor() {
-      document.getElementById("editProfileNameInput").value = PROFILE.profileName || "";
-      document.getElementById("editSubTagInput").value = PROFILE.subTag || "";
-      document.getElementById("editAvatarUrlInput").value =
-        PROFILE.avatar && !PROFILE.avatar.startsWith("data:") ? PROFILE.avatar : "";
-
-      socialEditListEl.innerHTML = PROFILE.socials.map((soc, idx) => `
-        <div class="social-edit-card">
-          <label>Kênh ${idx + 1}</label>
-          <input
-            type="text"
-            class="admin-input"
-            placeholder="Tên hiển thị"
-            value="${soc.label || ""}"
-            data-soc-label="${idx}"
-          />
-          <input
-            type="text"
-            class="admin-input"
-            placeholder="Link (https://...)"
-            value="${soc.url || ""}"
-            data-soc-url="${idx}"
-          />
-        </div>
-      `).join("");
-    }
 
     const DEFAULT_ITEMS = [
       {
@@ -1575,6 +1486,32 @@
       }
     ];
 
+    function cloneDefaultProfile() {
+      return {
+        ...DEFAULT_PROFILE,
+        socials: DEFAULT_PROFILE.socials.map(s => ({ ...s }))
+      };
+    }
+
+    function loadProfile() {
+      try {
+        const raw = localStorage.getItem(PROFILE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              ...DEFAULT_PROFILE,
+              ...parsed,
+              socials: Array.isArray(parsed.socials) && parsed.socials.length === 4
+                ? parsed.socials
+                : cloneDefaultProfile().socials
+            };
+          }
+        }
+      } catch (e) {}
+      return cloneDefaultProfile();
+    }
+
     function loadItems() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
@@ -1586,12 +1523,102 @@
       return DEFAULT_ITEMS.map(item => ({ ...item }));
     }
 
+    let PROFILE = loadProfile();
     let ITEMS = loadItems();
+    let pendingAvatarData = "";
+
+    function saveProfile() {
+      try {
+        localStorage.setItem(PROFILE_KEY, JSON.stringify(PROFILE));
+      } catch (e) {}
+    }
 
     function saveItems() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(ITEMS));
       } catch (e) {}
+    }
+
+    function buildFullConfigObject() {
+      const musicTitle = document.getElementById("musicTitleInput").value.trim() || "Nhạc trang chủ";
+      const musicUrlVal = document.getElementById("musicUrlInput").value.trim();
+      let musicSrc = "";
+      if (pendingUploadedAudio) {
+        musicSrc = pendingUploadedAudio;
+      } else if (musicUrlVal && musicUrlVal !== "[File MP3 đã chọn]") {
+        musicSrc = musicUrlVal;
+      } else {
+        try {
+          const savedMusic = JSON.parse(localStorage.getItem(MUSIC_KEY) || "null");
+          if (savedMusic && savedMusic.src) musicSrc = savedMusic.src;
+        } catch (e) {}
+      }
+
+      return {
+        profile: PROFILE,
+        music: {
+          title: musicTitle,
+          src: musicSrc
+        },
+        items: ITEMS
+      };
+    }
+
+    const socialRowEl = document.getElementById("socialRow");
+    const socialEditListEl = document.getElementById("socialEditList");
+
+    function renderProfile() {
+      document.querySelectorAll(".js-brand-title").forEach(el => {
+        el.textContent = PROFILE.brandName || DEFAULT_PROFILE.brandName;
+      });
+      document.getElementById("displaySubTag").textContent = PROFILE.subTag || DEFAULT_PROFILE.subTag;
+      document.getElementById("displayProfileName").textContent = PROFILE.profileName || DEFAULT_PROFILE.profileName;
+      document.getElementById("displayHeroSubtitle").textContent = PROFILE.heroSubtitle || DEFAULT_PROFILE.heroSubtitle;
+
+      const avatarSrc = PROFILE.avatar || "avatar.png";
+      document.querySelectorAll(".js-avatar-img").forEach(img => {
+        img.style.display = "";
+        img.src = avatarSrc;
+      });
+
+      socialRowEl.innerHTML = PROFILE.socials.map(soc => {
+        const inner = soc.textIcon
+          ? soc.textIcon
+          : `<i class="${soc.iconClass || "fa-solid fa-link"}"></i>`;
+        return `
+          <a href="${soc.url || "#"}" target="_blank" rel="noopener noreferrer" class="social-pill">
+            <div class="social-circle ${soc.circleClass || "s-zalo-me"}">${inner}</div>
+            <span class="social-caption">${soc.label || ""}</span>
+          </a>
+        `;
+      }).join("");
+    }
+
+    function renderProfileEditor() {
+      document.getElementById("editProfileNameInput").value = PROFILE.profileName || "";
+      document.getElementById("editSubTagInput").value = PROFILE.subTag || "";
+      document.getElementById("editAvatarUrlInput").value =
+        PROFILE.avatar && !PROFILE.avatar.startsWith("data:") ? PROFILE.avatar : "";
+
+      socialEditListEl.innerHTML = PROFILE.socials.map((soc, idx) => `
+        <div class="social-edit-card">
+          <label>Kênh ${idx + 1}</label>
+          <input
+            type="text"
+            class="admin-input"
+            placeholder="Tên hiển thị"
+            value="${soc.label || ""}"
+            data-soc-label="${idx}"
+          />
+          <input
+            type="text"
+            class="admin-input"
+            placeholder="Link (https://...)"
+            value="${soc.url || ""}"
+            data-soc-url="${idx}"
+          />
+        </div>
+      `).join("");
     }
 
     function normalizeText(str) {
@@ -1776,7 +1803,6 @@
       }
     });
 
-    // Nhạc trang chủ
     const bgMusicPlayer = document.getElementById("bgMusicPlayer");
     const musicPill = document.getElementById("musicPill");
     const musicToggleBtn = document.getElementById("musicToggleBtn");
@@ -1790,7 +1816,6 @@
 
     let pendingUploadedAudio = "";
     let userPausedMusic = false;
-    let currentMusicConfig = null;
 
     function tryAutoPlayMusic() {
       if (!bgMusicPlayer.src || userPausedMusic) return;
@@ -1817,14 +1842,12 @@
 
     function applyMusicConfig(cfg, shouldAutoPlay = true) {
       if (!cfg || !cfg.src) {
-        currentMusicConfig = null;
         bgMusicPlayer.pause();
         bgMusicPlayer.removeAttribute("src");
         musicPill.classList.remove("has-track");
         musicToggleIcon.className = "fa-solid fa-play";
         return;
       }
-      currentMusicConfig = { title: cfg.title || "Nhạc trang chủ", src: cfg.src };
       userPausedMusic = false;
       bgMusicPlayer.src = cfg.src;
       bgMusicPlayer.load();
@@ -1914,7 +1937,6 @@
       tryAutoPlayMusic();
     });
 
-    // Lưu trực tiếp lên GitHub qua GitHub Contents API
     const ghOwnerInput = document.getElementById("ghOwnerInput");
     const ghRepoInput = document.getElementById("ghRepoInput");
     const ghBranchInput = document.getElementById("ghBranchInput");
@@ -1922,40 +1944,35 @@
     const ghTokenInput = document.getElementById("ghTokenInput");
     const ghSyncStatus = document.getElementById("ghSyncStatus");
     const pushGitHubBtn = document.getElementById("pushGitHubBtn");
-    const pushGitHubBtnInner = document.getElementById("pushGitHubBtnInner");
 
-    function inferGitHubDefaults() {
-      const host = window.location.hostname || "";
-      const parts = window.location.pathname.split("/").filter(Boolean);
-      let owner = "bokoten09";
-      let repo = "";
-      if (host.endsWith(".github.io")) {
-        owner = host.replace(".github.io", "");
-        repo = parts[0] ? parts[0] : host;
-      }
+    function getDefaultGhConfig() {
+      const hostParts = window.location.hostname.split(".");
+      const inferredOwner = hostParts.length >= 3 && hostParts[1] === "github" ? hostParts[0] : "bokoten09";
+      const pathSegments = window.location.pathname.split("/").filter(Boolean);
+      const inferredRepo = hostParts[1] === "github" && pathSegments.length > 0 ? pathSegments[0] : "trang-chu";
       return {
-        owner,
-        repo,
+        owner: inferredOwner,
+        repo: inferredRepo,
         branch: "main",
         path: "config.json",
         token: ""
       };
     }
 
-    function loadGitHubSyncConfig() {
-      const defaults = inferGitHubDefaults();
+    function loadGhConfig() {
+      const fallback = getDefaultGhConfig();
       try {
         const raw = localStorage.getItem(GH_CFG_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          return { ...defaults, ...parsed };
+          return { ...fallback, ...parsed };
         }
       } catch (e) {}
-      return defaults;
+      return fallback;
     }
 
-    function renderGitHubSyncEditor() {
-      const cfg = loadGitHubSyncConfig();
+    function populateGhInputs() {
+      const cfg = loadGhConfig();
       ghOwnerInput.value = cfg.owner || "";
       ghRepoInput.value = cfg.repo || "";
       ghBranchInput.value = cfg.branch || "main";
@@ -1963,7 +1980,7 @@
       ghTokenInput.value = cfg.token || "";
     }
 
-    function saveGitHubSyncConfig() {
+    function persistGhInputs() {
       const cfg = {
         owner: ghOwnerInput.value.trim(),
         repo: ghRepoInput.value.trim(),
@@ -1977,84 +1994,138 @@
       return cfg;
     }
 
-    function encodeUtf8ToBase64(str) {
+    [ghOwnerInput, ghRepoInput, ghBranchInput, ghPathInput, ghTokenInput].forEach(el => {
+      el.addEventListener("change", persistGhInputs);
+    });
+
+    function utf8ToBase64(str) {
       const bytes = new TextEncoder().encode(str);
-      let bin = "";
-      for (let i = 0; i < bytes.length; i += 1) {
-        bin += String.fromCharCode(bytes[i]);
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
       }
-      return btoa(bin);
+      return btoa(binary);
     }
 
     async function pushConfigToGitHub() {
-      const cfg = saveGitHubSyncConfig();
-      if (!cfg.owner || !cfg.repo || !cfg.token) {
-        ghSyncStatus.style.color = "#ff7675";
-        ghSyncStatus.textContent = "Vui lòng nhập đủ GitHub Owner, Tên Repo và GitHub Token.";
+      const cfg = persistGhInputs();
+      if (!cfg.owner || !cfg.repo || !cfg.path || !cfg.token) {
+        ghSyncStatus.innerHTML = `<span style="color:#ff7675;">Thiếu thông tin: cần nhập đủ GitHub Owner, Tên Repo, Đường dẫn file và GitHub Token.</span>`;
         return;
       }
 
-      ghSyncStatus.style.color = "#00d2ff";
-      ghSyncStatus.textContent = "Đang lưu lên GitHub...";
       pushGitHubBtn.disabled = true;
-      pushGitHubBtnInner.disabled = true;
+      const oldText = pushGitHubBtn.textContent;
+      pushGitHubBtn.textContent = "Đang lưu...";
+      ghSyncStatus.textContent = "Đang kiểm tra file trên GitHub...";
 
       try {
-        const encodedPath = cfg.path.split("/").filter(Boolean).map(encodeURIComponent).join("/");
-        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodedPath}`;
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${encodeURIComponent(cfg.path).replace(/%2F/g, "/")}`;
         const headers = {
-          "Authorization": `Bearer ${cfg.token}`,
           "Accept": "application/vnd.github+json",
-          "Content-Type": "application/json"
+          "Authorization": `Bearer ${cfg.token}`
         };
 
-        let sha = null;
+        let sha = "";
         const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(cfg.branch)}`, { headers });
         if (getRes.ok) {
-          const fileInfo = await getRes.json();
-          sha = fileInfo.sha || null;
+          const getData = await getRes.json();
+          sha = getData.sha || "";
+        } else if (getRes.status !== 404) {
+          const errJson = await getRes.json().catch(() => ({}));
+          throw new Error(errJson.message || `Lỗi đọc file (${getRes.status})`);
         }
 
-        const exportData = {
-          profile: PROFILE,
-          music: currentMusicConfig || { title: "Nhạc trang chủ", src: "" },
-          items: ITEMS
-        };
-
-        const body = {
-          message: "Update config.json from Mục quản lí",
-          content: encodeUtf8ToBase64(JSON.stringify(exportData, null, 2) + "\n"),
+        const jsonContent = JSON.stringify(buildFullConfigObject(), null, 2) + "\n";
+        const bodyPayload = {
+          message: "Update config.json from admin panel",
+          content: utf8ToBase64(jsonContent),
           branch: cfg.branch
         };
-        if (sha) body.sha = sha;
+        if (sha) {
+          bodyPayload.sha = sha;
+        }
 
         const putRes = await fetch(apiUrl, {
           method: "PUT",
-          headers,
-          body: JSON.stringify(body)
+          headers: {
+            ...headers,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify(bodyPayload)
         });
 
-        if (putRes.ok) {
-          ghSyncStatus.style.color = "#00e676";
-          ghSyncStatus.textContent = "Đã lưu thành công lên GitHub! Các máy khác tải lại trang sẽ thấy thay đổi.";
-        } else {
-          const errJson = await putRes.json().catch(() => ({}));
-          ghSyncStatus.style.color = "#ff7675";
-          ghSyncStatus.textContent = `Lỗi lưu GitHub (${putRes.status}): ${errJson.message || "Kiểm tra lại Token hoặc quyền ghi repo"}`;
+        const putData = await putRes.json().catch(() => ({}));
+        if (!putRes.ok) {
+          throw new Error(putData.message || `Lỗi ghi file (${putRes.status})`);
         }
+
+        ghSyncStatus.innerHTML = `<span style="color:#55efc4;">Đã lưu thành công lên ${cfg.owner}/${cfg.repo} (${cfg.branch}/${cfg.path})! Mọi thiết bị tải lại trang sẽ thấy ngay.</span>`;
+        pushGitHubBtn.textContent = "Đã lưu GitHub!";
+        setTimeout(() => { pushGitHubBtn.textContent = oldText; }, 1600);
       } catch (err) {
-        ghSyncStatus.style.color = "#ff7675";
-        ghSyncStatus.textContent = `Lỗi kết nối khi lưu GitHub: ${err.message || err}`;
+        ghSyncStatus.innerHTML = `<span style="color:#ff7675;">Lỗi lưu GitHub: ${err.message || "Không thể kết nối"}</span>`;
+        pushGitHubBtn.textContent = oldText;
       } finally {
         pushGitHubBtn.disabled = false;
-        pushGitHubBtnInner.disabled = false;
       }
     }
 
     pushGitHubBtn.addEventListener("click", pushConfigToGitHub);
-    pushGitHubBtnInner.addEventListener("click", pushConfigToGitHub);
 
-    // Mật khẩu & Quản lý
+    async function syncFromRemoteConfig() {
+      const cfg = loadGhConfig();
+      const candidates = [];
+      if (cfg.owner && cfg.repo) {
+        candidates.push(`https://raw.githubusercontent.com/${cfg.owner}/${cfg.repo}/${cfg.branch || "main"}/${cfg.path || "config.json"}?t=${Date.now()}`);
+      }
+      candidates.push(`./config.json?t=${Date.now()}`);
+
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (!data || typeof data !== "object") continue;
+
+          if (data.profile && typeof data.profile === "object") {
+            PROFILE = {
+              ...DEFAULT_PROFILE,
+              ...data.profile,
+              socials: Array.isArray(data.profile.socials) && data.profile.socials.length === 4
+                ? data.profile.socials
+                : cloneDefaultProfile().socials
+            };
+            saveProfile();
+            renderProfile();
+          }
+
+          if (Array.isArray(data.items) && data.items.length > 0) {
+            ITEMS = data.items;
+            saveItems();
+            renderGrid(ITEMS);
+          }
+
+          if (data.music && data.music.src) {
+            try {
+              localStorage.setItem(MUSIC_KEY, JSON.stringify(data.music));
+            } catch (e) {}
+            if (!musicTitleInput.value) musicTitleInput.value = data.music.title || "";
+            if (!musicUrlInput.value && !String(data.music.src).startsWith("data:")) {
+              musicUrlInput.value = data.music.src;
+            }
+            applyMusicConfig(data.music, true);
+          }
+
+          if (adminPanel.classList.contains("open")) {
+            renderProfileEditor();
+            renderAdminList();
+          }
+          return;
+        } catch (e) {}
+      }
+    }
+
     const openAdminModalBtn = document.getElementById("openAdminModalBtn");
     const passwordModal = document.getElementById("passwordModal");
     const adminPasswordInput = document.getElementById("adminPasswordInput");
@@ -2154,10 +2225,7 @@
     resetInfoBtn.addEventListener("click", () => {
       pendingAvatarData = "";
       editAvatarFileInput.value = "";
-      PROFILE = {
-        ...DEFAULT_PROFILE,
-        socials: DEFAULT_PROFILE.socials.map(s => ({ ...s }))
-      };
+      PROFILE = cloneDefaultProfile();
       saveProfile();
       renderProfile();
       renderProfileEditor();
@@ -2246,7 +2314,7 @@
       if (entered === ADMIN_PASS) {
         closePasswordModal();
         adminPanel.classList.add("open");
-        renderGitHubSyncEditor();
+        populateGhInputs();
         renderProfileEditor();
         renderAdminList();
         adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -2309,12 +2377,7 @@
 
     exportJsonBtn.addEventListener("click", async () => {
       try {
-        const exportObj = {
-          profile: PROFILE,
-          music: currentMusicConfig || { title: "Nhạc trang chủ", src: "" },
-          items: ITEMS
-        };
-        await navigator.clipboard.writeText(JSON.stringify(exportObj, null, 2));
+        await navigator.clipboard.writeText(JSON.stringify(buildFullConfigObject(), null, 2));
         exportJsonBtn.textContent = "Đã copy JSON!";
         setTimeout(() => { exportJsonBtn.textContent = "Copy JSON"; }, 1500);
       } catch (e) {}
@@ -2326,43 +2389,6 @@
       renderGrid(ITEMS);
       renderAdminList();
     });
-
-    async function syncFromRemoteConfig() {
-      try {
-        const res = await fetch(`${REMOTE_CONFIG_URL}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
-        const remote = await res.json();
-
-        if (remote.profile && typeof remote.profile === "object") {
-          PROFILE = {
-            ...DEFAULT_PROFILE,
-            ...remote.profile,
-            socials: Array.isArray(remote.profile.socials) && remote.profile.socials.length === 4
-              ? remote.profile.socials
-              : PROFILE.socials
-          };
-          saveProfile();
-          renderProfile();
-        }
-
-        if (Array.isArray(remote.items) && remote.items.length > 0) {
-          ITEMS = remote.items;
-          saveItems();
-          renderGrid(ITEMS);
-        }
-
-        if (remote.music && typeof remote.music === "object" && remote.music.src) {
-          try {
-            localStorage.setItem(MUSIC_KEY, JSON.stringify(remote.music));
-          } catch (e) {}
-          musicTitleInput.value = remote.music.title || "";
-          if (!remote.music.src.startsWith("data:")) {
-            musicUrlInput.value = remote.music.src;
-          }
-          applyMusicConfig(remote.music, true);
-        }
-      } catch (e) {}
-    }
 
     function updateClock() {
       const now = new Date();
@@ -2397,6 +2423,7 @@
       }
     });
 
+    populateGhInputs();
     renderProfile();
     loadMusicConfig();
     renderGrid(ITEMS);

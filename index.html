@@ -1322,6 +1322,9 @@
     const MUSIC_KEY = "nb_hub_music_v2";
     const PROFILE_KEY = "nb_hub_profile_v1";
 
+    // Thay TEN_REPO_CUA_BAN bằng tên repository GitHub chứa file config.json
+    const REMOTE_CONFIG_URL = "https://raw.githubusercontent.com/bokoten09/TEN_REPO_CUA_BAN/main/config.json";
+
     const DEFAULT_PROFILE = {
       brandName: "Nguyen Bang",
       subTag: "Nguyen Bang 👑",
@@ -1760,6 +1763,7 @@
 
     let pendingUploadedAudio = "";
     let userPausedMusic = false;
+    let currentMusicConfig = null;
 
     function tryAutoPlayMusic() {
       if (!bgMusicPlayer.src || userPausedMusic) return;
@@ -1786,12 +1790,14 @@
 
     function applyMusicConfig(cfg, shouldAutoPlay = true) {
       if (!cfg || !cfg.src) {
+        currentMusicConfig = null;
         bgMusicPlayer.pause();
         bgMusicPlayer.removeAttribute("src");
         musicPill.classList.remove("has-track");
         musicToggleIcon.className = "fa-solid fa-play";
         return;
       }
+      currentMusicConfig = { title: cfg.title || "Nhạc trang chủ", src: cfg.src };
       userPausedMusic = false;
       bgMusicPlayer.src = cfg.src;
       bgMusicPlayer.load();
@@ -1922,268 +1928,4 @@
           const scale = Math.min(1, maxWidth / (img.width || maxWidth));
           const canvas = document.createElement("canvas");
           canvas.width = Math.max(1, Math.round((img.width || maxWidth) * scale));
-          canvas.height = Math.max(1, Math.round((img.height || maxWidth) * scale));
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          cb(canvas.toDataURL("image/jpeg", quality));
-        };
-        img.onerror = () => cb(String(reader.result || ""));
-        img.src = String(reader.result || "");
-      };
-      reader.readAsDataURL(file);
-    }
-
-    editAvatarFileInput.addEventListener("change", () => {
-      const file = editAvatarFileInput.files && editAvatarFileInput.files[0];
-      if (!file) return;
-      compressImageFile(file, 360, 0.82, (dataUrl) => {
-        pendingAvatarData = dataUrl;
-        document.getElementById("editAvatarUrlInput").value = "[Ảnh avatar đã chọn]";
-      });
-    });
-
-    saveInfoBtn.addEventListener("click", () => {
-      const nameVal = document.getElementById("editProfileNameInput").value.trim();
-      const subVal = document.getElementById("editSubTagInput").value.trim();
-      const avatarUrlVal = document.getElementById("editAvatarUrlInput").value.trim();
-
-      if (nameVal) PROFILE.profileName = nameVal;
-      if (subVal) PROFILE.subTag = subVal;
-
-      if (pendingAvatarData) {
-        PROFILE.avatar = pendingAvatarData;
-        pendingAvatarData = "";
-      } else if (avatarUrlVal && avatarUrlVal !== "[Ảnh avatar đã chọn]") {
-        PROFILE.avatar = avatarUrlVal;
-      }
-
-      socialEditListEl.querySelectorAll("[data-soc-label]").forEach(el => {
-        const idx = Number(el.getAttribute("data-soc-label"));
-        if (PROFILE.socials[idx]) {
-          PROFILE.socials[idx].label = el.value.trim();
-        }
-      });
-
-      socialEditListEl.querySelectorAll("[data-soc-url]").forEach(el => {
-        const idx = Number(el.getAttribute("data-soc-url"));
-        if (PROFILE.socials[idx]) {
-          PROFILE.socials[idx].url = el.value.trim();
-        }
-      });
-
-      saveProfile();
-      renderProfile();
-      renderProfileEditor();
-      saveInfoBtn.textContent = "Đã lưu!";
-      setTimeout(() => { saveInfoBtn.textContent = "Lưu thông tin"; }, 1400);
-    });
-
-    resetInfoBtn.addEventListener("click", () => {
-      pendingAvatarData = "";
-      editAvatarFileInput.value = "";
-      PROFILE = {
-        ...DEFAULT_PROFILE,
-        socials: DEFAULT_PROFILE.socials.map(s => ({ ...s }))
-      };
-      saveProfile();
-      renderProfile();
-      renderProfileEditor();
-    });
-
-    perItemImageInput.addEventListener("change", () => {
-      const file = perItemImageInput.files && perItemImageInput.files[0];
-      if (!file || editingImageIndex < 0 || !ITEMS[editingImageIndex]) return;
-      compressImageFile(file, 640, 0.78, (dataUrl) => {
-        ITEMS[editingImageIndex].image = dataUrl;
-        saveItems();
-        renderGrid(ITEMS);
-        renderAdminList();
-        perItemImageInput.value = "";
-        editingImageIndex = -1;
-      });
-    });
-
-    function renderAdminList() {
-      adminItemList.innerHTML = ITEMS.map((item, idx) => {
-        const thumbSrc = item.image || PROFILE.avatar || "avatar.png";
-        const displayImgUrl = item.image && !item.image.startsWith("data:") ? item.image : "";
-        return `
-          <div class="admin-row">
-            <div class="admin-row-left">
-              <img src="${thumbSrc}" alt="${item.name}" class="admin-thumb" onerror="this.style.opacity='0.25'" />
-              <div class="admin-row-info">
-                <strong>${item.name}</strong>
-                <span>${item.image ? (item.image.startsWith("data:") ? "Ảnh tải lên" : item.image) : "Chưa đặt ảnh riêng"}</span>
-              </div>
-            </div>
-            <div class="admin-row-actions">
-              <button type="button" class="admin-btn small" data-pick-img="${idx}">Chọn ảnh</button>
-              <input type="text" class="img-url-mini" placeholder="Link ảnh..." value="${displayImgUrl}" data-url-img="${idx}" />
-              <button type="button" class="admin-btn small secondary" data-save-url="${idx}">Lưu ảnh</button>
-              ${item.image ? `<button type="button" class="admin-btn small secondary" data-clear-img="${idx}">Xoá ảnh</button>` : ""}
-              <button type="button" class="del-btn" data-del-idx="${idx}">Xoá mục</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      adminItemList.querySelectorAll("[data-pick-img]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          editingImageIndex = Number(btn.getAttribute("data-pick-img"));
-          perItemImageInput.click();
-        });
-      });
-
-      adminItemList.querySelectorAll("[data-save-url]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.getAttribute("data-save-url"));
-          const inputEl = adminItemList.querySelector(`[data-url-img="${i}"]`);
-          if (!inputEl || !ITEMS[i]) return;
-          ITEMS[i].image = inputEl.value.trim();
-          saveItems();
-          renderGrid(ITEMS);
-          renderAdminList();
-        });
-      });
-
-      adminItemList.querySelectorAll("[data-clear-img]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.getAttribute("data-clear-img"));
-          if (!ITEMS[i]) return;
-          ITEMS[i].image = "";
-          saveItems();
-          renderGrid(ITEMS);
-          renderAdminList();
-        });
-      });
-
-      adminItemList.querySelectorAll("[data-del-idx]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const i = Number(btn.getAttribute("data-del-idx"));
-          ITEMS.splice(i, 1);
-          saveItems();
-          renderGrid(ITEMS);
-          renderAdminList();
-        });
-      });
-    }
-
-    function verifyAdminPassword() {
-      const entered = adminPasswordInput.value;
-      if (entered === ADMIN_PASS) {
-        closePasswordModal();
-        adminPanel.classList.add("open");
-        renderProfileEditor();
-        renderAdminList();
-        adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } else {
-        passwordError.textContent = "Mật khẩu không chính xác.";
-        adminPasswordInput.focus();
-      }
-    }
-
-    openAdminModalBtn.addEventListener("click", openPasswordModal);
-    cancelModalBtn.addEventListener("click", closePasswordModal);
-    confirmPasswordBtn.addEventListener("click", verifyAdminPassword);
-
-    adminPasswordInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        verifyAdminPassword();
-      } else if (e.key === "Escape") {
-        closePasswordModal();
-      }
-    });
-
-    passwordModal.addEventListener("click", (e) => {
-      if (e.target === passwordModal) {
-        closePasswordModal();
-      }
-    });
-
-    lockAdminBtn.addEventListener("click", () => {
-      adminPanel.classList.remove("open");
-    });
-
-    addItemForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const nameVal = document.getElementById("newName").value.trim();
-      const urlVal = document.getElementById("newUrl").value.trim();
-      const imgVal = document.getElementById("newImage").value.trim();
-      const kwRaw = document.getElementById("newKeywords").value.trim();
-      if (!nameVal || !urlVal) return;
-
-      const kwArr = kwRaw
-        ? kwRaw.split(",").map(s => normalizeText(s)).filter(Boolean)
-        : [normalizeText(nameVal)];
-
-      ITEMS.push({
-        id: "custom_" + Date.now(),
-        name: nameVal,
-        keywords: kwArr.length ? kwArr : [normalizeText(nameVal)],
-        url: urlVal,
-        image: imgVal,
-        icon: "fa-gamepad",
-        gradient: "linear-gradient(135deg, #9b59ff, #00d2ff)"
-      });
-
-      saveItems();
-      renderGrid(ITEMS);
-      renderAdminList();
-      addItemForm.reset();
-    });
-
-    exportJsonBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(JSON.stringify({ profile: PROFILE, items: ITEMS }, null, 2));
-        exportJsonBtn.textContent = "Đã copy JSON!";
-        setTimeout(() => { exportJsonBtn.textContent = "Copy JSON"; }, 1500);
-      } catch (e) {}
-    });
-
-    resetDefaultBtn.addEventListener("click", () => {
-      ITEMS = DEFAULT_ITEMS.map(item => ({ ...item }));
-      saveItems();
-      renderGrid(ITEMS);
-      renderAdminList();
-    });
-
-    function updateClock() {
-      const now = new Date();
-      const h = String(now.getHours()).padStart(2, "0");
-      const m = String(now.getMinutes()).padStart(2, "0");
-      const s = String(now.getSeconds()).padStart(2, "0");
-      document.getElementById("clock").textContent = `${h}:${m}:${s}`;
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    const sidebar = document.getElementById("sidebar");
-    const mobileToggle = document.getElementById("mobileToggle");
-    mobileToggle.addEventListener("click", (e) => {
-      e.stopPropagation();
-      sidebar.classList.toggle("open");
-    });
-
-    document.querySelectorAll(".side-link").forEach(link => {
-      link.addEventListener("click", () => {
-        document.querySelectorAll(".side-link").forEach(l => l.classList.remove("active"));
-        link.classList.add("active");
-        if (window.innerWidth <= 860) {
-          sidebar.classList.remove("open");
-        }
-      });
-    });
-
-    document.addEventListener("click", (e) => {
-      if (window.innerWidth <= 860 && !e.target.closest("#sidebar") && !e.target.closest("#mobileToggle")) {
-        sidebar.classList.remove("open");
-      }
-    });
-
-    renderProfile();
-    loadMusicConfig();
-    renderGrid(ITEMS);
-  </script>
-</body>
-</html>
+          canvas.height = Math.max(

@@ -179,17 +179,6 @@
       "image": "",
       "icon": "fa-bolt",
       "gradient": "linear-gradient(135deg, #9b59ff, #6c5ce7)"
-    },
-    {
-      "id": "custom_1796315257394",
-      "name": "game  test ko ấn vô",
-      "keywords": [
-        "menu"
-      ],
-      "url": "https://bokoten09.github.io/menu-play-together/",
-      "image": "kk",
-      "icon": "fa-gamepad",
-      "gradient": "linear-gradient(135deg, #9b59ff, #00d2ff)"
     }
   ]
 }

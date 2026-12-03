@@ -1,1 +1,67 @@
-
+{
+  "profile": {
+    "brandName": "Nguyen Bang",
+    "subTag": "Nguyen Bang 👑",
+    "profileName": "Nguyen Bang 👑",
+    "heroSubtitle": "Menu Game Đỉnh Cao - Trải Nghiệm Mượt Mà",
+    "avatar": "avatar.png",
+    "socials": [
+      {
+        "id": "acc_chinh",
+        "label": "Acc chính",
+        "url": "DIEN_LINK_TIKTOK_CUA_BAN_VAO_DAY",
+        "iconClass": "fa-brands fa-tiktok",
+        "circleClass": "s-tiktok",
+        "textIcon": ""
+      },
+      {
+        "id": "nhom_lay_file",
+        "label": "Nhóm lấy file",
+        "url": "DIEN_LINK_TELEGRAM_CUA_BAN_VAO_DAY",
+        "iconClass": "fa-brands fa-telegram",
+        "circleClass": "s-telegram",
+        "textIcon": ""
+      },
+      {
+        "id": "nhom_thong_bao",
+        "label": "Nhóm thông báo",
+        "url": "https://zalo.me/g/c8gllkhmhxhkzhzrdcg8",
+        "iconClass": "",
+        "circleClass": "s-zalo-group",
+        "textIcon": "Zalo"
+      },
+      {
+        "id": "zalo_cua_toi",
+        "label": "Zalo của tôi",
+        "url": "https://Zalo.me/0904920835",
+        "iconClass": "",
+        "circleClass": "s-zalo-me",
+        "textIcon": "Zalo"
+      }
+    ]
+  },
+  "music": {
+    "title": "Nhạc trang chủ",
+    "src": ""
+  },
+  "items": [
+    {
+      "id": "lq",
+      "name": "Menu Liên Quân",
+      "keywords": ["lien quan", "lq", "aov", "moba"],
+      "url": "https://bokoten09.github.io/menu-li-n-qu-n/",
+      "image": "",
+      "icon": "fa-gamepad",
+      "gradient": "linear-gradient(135deg, #0984e3, #00cec9)"
+    },
+    {
+      "id": "ff",
+      "name": "Menu Free Fire",
+      "keywords": ["free fire", "ff", "sinh ton"],
+      "url": "https://bokoten09.github.io/menu-free-fire/",
+      "image": "",
+      "icon": "fa-fire",
+      "gradient: "linear-gradient(135deg, #ff7675, #d63031)"
+    }
+  ]
+}

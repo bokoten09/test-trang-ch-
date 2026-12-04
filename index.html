@@ -580,6 +580,7 @@
       font-weight: 600;
     }
 
+    /* 3 thẻ ngoài giữ nguyên kích thước lớn */
     .games-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -692,6 +693,56 @@
 
     .btn-access:hover {
       filter: brightness(1.15);
+    }
+
+    /* Bên trong 1 trong 3 mục: lưới compact để 4 thẻ mới bằng ~1 thẻ lớn cũ, ảnh vuông, chữ nhỏ */
+    .games-grid.sub-compact-grid {
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+    }
+
+    .games-grid.sub-compact-grid .game-card {
+      border-radius: 11px;
+    }
+
+    .games-grid.sub-compact-grid .game-banner {
+      height: auto;
+      aspect-ratio: 1 / 1;
+      padding: 8px;
+      gap: 4px;
+    }
+
+    .games-grid.sub-compact-grid .game-banner i {
+      font-size: 20px;
+    }
+
+    .games-grid.sub-compact-grid .game-code-pill {
+      font-size: 9px;
+      padding: 2px 6px;
+    }
+
+    .games-grid.sub-compact-grid .game-footer {
+      padding: 7px 8px 8px;
+      gap: 6px;
+    }
+
+    .games-grid.sub-compact-grid .game-name {
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .games-grid.sub-compact-grid .btn-access {
+      padding: 5px 7px;
+      font-size: 10.5px;
+      border-radius: 6px;
+      gap: 4px;
+    }
+
+    @media (max-width: 480px) {
+      .games-grid.sub-compact-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
     }
 
     .admin-panel {
@@ -1233,7 +1284,7 @@
         <div class="section-header">
           <h2 class="section-title">
             <i class="fa-solid fa-gamepad"></i>
-            <span id="sectionHeadingText">Danh Sách Game</span>
+            <span id="sectionHeadingText">Danh Sách</span>
           </h2>
           <div class="section-right">
             <button type="button" class="back-cat-btn" id="backToCategoriesBtn" style="display: none;">
@@ -1272,6 +1323,17 @@
           <div class="sync-status" id="fbSyncStatus">
             Khi thêm, sửa hoặc xoá menu/link trên điện thoại, bấm <strong>Lưu đồng bộ (Mọi máy)</strong> để các thiết bị khác thấy ngay.
           </div>
+        </div>
+
+        <div class="admin-sub-box">
+          <div class="admin-sub-title">
+            <div class="admin-sub-title-left">
+              <i class="fa-solid fa-folder-tree" style="color: var(--accent-cyan);"></i>
+              <span>Tầng 1: Sửa 3 mục chính ngoài (Tất cả / Menu / App)</span>
+            </div>
+            <button type="button" class="admin-btn small secondary" id="resetCatBtn">Khôi phục 3 mục</button>
+          </div>
+          <div class="admin-list" id="adminCategoryList"></div>
         </div>
 
         <div class="admin-sub-box">
@@ -1327,7 +1389,7 @@
           <div class="admin-sub-title">
             <div class="admin-sub-title-left">
               <i class="fa-solid fa-images" style="color: var(--accent-pink);"></i>
-              <span>Thêm mục &amp; chỉnh sửa ảnh từng mục</span>
+              <span>Tầng 2: Thêm, sắp xếp &amp; sửa mục bên trong</span>
             </div>
           </div>
 
@@ -1387,15 +1449,27 @@
     const FIREBASE_NODE = "hubConfig";
 
     const STORAGE_KEY = "nb_hub_items_v3";
+    const CAT_KEY = "nb_hub_cats_v3";
     const MUSIC_KEY = "nb_hub_music_v3";
     const PROFILE_KEY = "nb_hub_profile_v3";
     const FB_CFG_KEY = "nb_hub_fb_cfg_v3";
 
-    const CATEGORIES = [
+    const DEFAULT_CATEGORIES = [
+      {
+        id: "all",
+        name: "Tất cả",
+        tag: "ALL",
+        url: "",
+        keywords: ["tat ca", "all", "toan bo"],
+        image: "",
+        icon: "fa-layer-group",
+        gradient: "linear-gradient(135deg, #9b59ff, #6c5ce7)"
+      },
       {
         id: "menu",
         name: "Menu",
         tag: "MENU",
+        url: "",
         keywords: ["menu", "game", "danh sach menu"],
         image: "",
         icon: "fa-gamepad",
@@ -1405,19 +1479,11 @@
         id: "app",
         name: "App",
         tag: "APP",
+        url: "",
         keywords: ["app", "ung dung", "cong cu"],
         image: "",
         icon: "fa-mobile-screen-button",
         gradient: "linear-gradient(135deg, #ff7675, #d63031)"
-      },
-      {
-        id: "all",
-        name: "Tất cả",
-        tag: "ALL",
-        keywords: ["tat ca", "all", "toan bo"],
-        image: "",
-        icon: "fa-layer-group",
-        gradient: "linear-gradient(135deg, #9b59ff, #6c5ce7)"
       }
     ];
 
@@ -1556,9 +1622,9 @@
       },
       {
         id: "proxydeck",
-        group: "app",
+        group: "menu",
         name: "ProxyDeck",
-        keywords: ["proxydeck", "proxy", "deck", "app"],
+        keywords: ["proxydeck", "proxy", "deck", "menu"],
         url: "https://bokoten09.github.io/proxydeck/",
         image: "",
         icon: "fa-bolt",
@@ -1569,8 +1635,29 @@
     function inferGroup(item) {
       if (item && (item.group === "menu" || item.group === "app")) return item.group;
       const n = String((item && item.name) || "").toLowerCase();
-      if (n.includes("proxydeck") || n.startsWith("app")) return "app";
+      if (n.startsWith("app")) return "app";
       return "menu";
+    }
+
+    function cloneDefaultCategories() {
+      return DEFAULT_CATEGORIES.map(c => ({ ...c }));
+    }
+
+    function loadCategories() {
+      try {
+        const raw = localStorage.getItem(CAT_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length === 3) {
+            return parsed.map((c, idx) => ({
+              ...DEFAULT_CATEGORIES[idx],
+              ...c,
+              id: c.id || DEFAULT_CATEGORIES[idx].id
+            }));
+          }
+        }
+      } catch (e) {}
+      return cloneDefaultCategories();
     }
 
     function cloneDefaultProfile() {
@@ -1612,10 +1699,17 @@
       return DEFAULT_ITEMS.map(item => ({ ...item }));
     }
 
+    let CATEGORIES = loadCategories();
     let PROFILE = loadProfile();
     let ITEMS = loadItems();
-    let activeCategory = null; // null = hiển thị 3 mục đầu (Menu | App | Tất cả)
+    let activeCategory = null; // null = hiển thị 3 mục đầu (Tất cả | Menu | App)
     let pendingAvatarData = "";
+
+    function saveCategories() {
+      try {
+        localStorage.setItem(CAT_KEY, JSON.stringify(CATEGORIES));
+      } catch (e) {}
+    }
 
     function saveProfile() {
       try {
@@ -1646,6 +1740,7 @@
 
       return {
         profile: PROFILE,
+        categories: CATEGORIES,
         music: {
           title: musicTitle,
           src: musicSrc
@@ -1788,6 +1883,7 @@
 
     function renderCategoriesView() {
       activeCategory = null;
+      gamesGrid.classList.remove("sub-compact-grid");
       sectionHeadingText.textContent = "Danh Sách";
       backToCategoriesBtn.style.display = "none";
       resultCount.textContent = `${CATEGORIES.length} mục`;
@@ -1814,12 +1910,13 @@
     }
 
     function openCategory(catId, shouldScroll = false) {
-      const found = CATEGORIES.find(c => c.id === catId) || CATEGORIES[2];
+      const found = CATEGORIES.find(c => c.id === catId) || CATEGORIES[0];
       activeCategory = found.id;
+      gamesGrid.classList.add("sub-compact-grid");
       sectionHeadingText.textContent = found.name;
       backToCategoriesBtn.style.display = "inline-flex";
       const list = getItemsByCategory(found.id);
-      renderGrid(list);
+      renderGrid(list, true);
       if (shouldScroll) {
         document.getElementById("danh-sach-game").scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
@@ -1831,12 +1928,13 @@
       renderCategoriesView();
     });
 
-    function renderGrid(list) {
+    function renderGrid(list, isCompact = false) {
+      gamesGrid.classList.toggle("sub-compact-grid", Boolean(isCompact));
       resultCount.textContent = `${list.length} mục`;
       if (list.length === 0) {
         gamesGrid.innerHTML = `
           <div style="grid-column: 1 / -1; background: #140d29; border: 1px solid rgba(155,89,255,0.25); border-radius: 14px; padding: 24px; text-align: center; color: #a69ec7;">
-            Chưa có mục nào trong danh sách này.
+            Mục này hiện chưa có nội dung. Bạn có thể thêm ở Mục quản lí.
           </div>
         `;
         return;
@@ -1847,7 +1945,7 @@
           ${renderBannerVisual(item)}
           <div class="game-footer">
             <h3 class="game-name">${item.name}</h3>
-            <a href="${item.url}" class="btn-access" target="_blank" rel="noopener noreferrer">
+            <a href="${item.url || "#"}" class="btn-access" target="_blank" rel="noopener noreferrer">
               <span>Truy Cập Ngay</span>
               <i class="fa-solid fa-chevron-right"></i>
             </a>
@@ -1893,7 +1991,7 @@
         ? (CATEGORIES.find(c => c.id === activeCategory)?.name || "Danh Sách")
         : "Kết Quả Tìm Kiếm";
       backToCategoriesBtn.style.display = "inline-flex";
-      renderGrid(ranked.map(r => r.item));
+      renderGrid(ranked.map(r => r.item), true);
 
       const topSuggestions = ranked.slice(0, 6);
       activeSuggestIndex = -1;
@@ -1910,7 +2008,7 @@
           : `<i class="fa-solid ${entry.item.icon || 'fa-gamepad'}"></i>`;
 
         return `
-          <a href="${entry.item.url}" class="suggest-item" data-index="${idx}" target="_blank" rel="noopener noreferrer">
+          <a href="${entry.item.url || "#"}" class="suggest-item" data-index="${idx}" target="_blank" rel="noopener noreferrer">
             <div class="suggest-left">
               <div class="suggest-icon" style="background: ${entry.item.gradient || 'linear-gradient(135deg, #8e44ad, #5f27cd)'};">
                 ${iconHtml}
@@ -2152,6 +2250,15 @@
     function applyRemoteData(data) {
       if (!data || typeof data !== "object") return;
 
+      if (Array.isArray(data.categories) && data.categories.length === 3) {
+        CATEGORIES = data.categories.map((c, idx) => ({
+          ...DEFAULT_CATEGORIES[idx],
+          ...c,
+          id: c.id || DEFAULT_CATEGORIES[idx].id
+        }));
+        saveCategories();
+      }
+
       if (data.profile && typeof data.profile === "object") {
         PROFILE = {
           ...DEFAULT_PROFILE,
@@ -2168,6 +2275,8 @@
         ITEMS = data.items.map(it => ({ ...it, group: inferGroup(it) }));
         saveItems();
         refreshCurrentView();
+      } else {
+        refreshCurrentView();
       }
 
       if (data.music && data.music.src) {
@@ -2182,6 +2291,7 @@
       }
 
       if (adminPanel.classList.contains("open")) {
+        renderCategoryEditor();
         renderProfileEditor();
         renderAdminList();
       }
@@ -2249,15 +2359,18 @@
     const adminPanel = document.getElementById("adminPanel");
     const lockAdminBtn = document.getElementById("lockAdminBtn");
     const addItemForm = document.getElementById("addItemForm");
+    const adminCategoryList = document.getElementById("adminCategoryList");
     const adminItemList = document.getElementById("adminItemList");
     const exportJsonBtn = document.getElementById("exportJsonBtn");
     const resetDefaultBtn = document.getElementById("resetDefaultBtn");
+    const resetCatBtn = document.getElementById("resetCatBtn");
     const perItemImageInput = document.getElementById("perItemImageInput");
     const editAvatarFileInput = document.getElementById("editAvatarFileInput");
     const saveInfoBtn = document.getElementById("saveInfoBtn");
     const resetInfoBtn = document.getElementById("resetInfoBtn");
 
     let editingImageIndex = -1;
+    let editingCatIndex = -1;
 
     function openPasswordModal() {
       passwordError.textContent = "";
@@ -2290,6 +2403,102 @@
       };
       reader.readAsDataURL(file);
     }
+
+    function renderCategoryEditor() {
+      adminCategoryList.innerHTML = CATEGORIES.map((cat, idx) => {
+        const thumbSrc = cat.image || PROFILE.avatar || "avatar.png";
+        const displayImgUrl = cat.image && !cat.image.startsWith("data:") ? cat.image : "";
+        return `
+          <div class="admin-row">
+            <div class="admin-row-left">
+              <img src="${thumbSrc}" alt="${cat.name}" class="admin-thumb" onerror="this.style.opacity='0.25'" />
+              <div class="admin-row-info">
+                <strong>Mục ${idx + 1}: ${cat.name}</strong>
+                <span>${cat.image ? (cat.image.startsWith("data:") ? "Ảnh tải lên" : cat.image) : "Chưa đặt ảnh riêng"}</span>
+              </div>
+            </div>
+            <div class="admin-row-actions">
+              <input type="text" class="img-url-mini" style="width:110px;" placeholder="Tên mục..." value="${cat.name || ""}" data-cat-name="${idx}" />
+              <input type="text" class="img-url-mini" style="width:130px;" placeholder="Link ảnh..." value="${displayImgUrl}" data-cat-img="${idx}" />
+              <button type="button" class="admin-btn small" data-cat-pick="${idx}">Chọn ảnh</button>
+              <button type="button" class="admin-btn small secondary" data-cat-save="${idx}">Lưu</button>
+              ${cat.image ? `<button type="button" class="admin-btn small secondary" data-cat-clear="${idx}">Xoá ảnh</button>` : ""}
+              ${idx > 0 ? `<button type="button" class="admin-btn small secondary" data-cat-up="${idx}">↑</button>` : ""}
+              ${idx < CATEGORIES.length - 1 ? `<button type="button" class="admin-btn small secondary" data-cat-down="${idx}">↓</button>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      adminCategoryList.querySelectorAll("[data-cat-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          editingCatIndex = Number(btn.getAttribute("data-cat-pick"));
+          editingImageIndex = -1;
+          perItemImageInput.click();
+        });
+      });
+
+      adminCategoryList.querySelectorAll("[data-cat-save]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-cat-save"));
+          const nameInput = adminCategoryList.querySelector(`[data-cat-name="${i}"]`);
+          const imgInput = adminCategoryList.querySelector(`[data-cat-img="${i}"]`);
+          if (!CATEGORIES[i]) return;
+          if (nameInput && nameInput.value.trim()) {
+            CATEGORIES[i].name = nameInput.value.trim();
+          }
+          if (imgInput) {
+            const val = imgInput.value.trim();
+            if (val || !CATEGORIES[i].image.startsWith("data:")) {
+              CATEGORIES[i].image = val;
+            }
+          }
+          saveCategories();
+          refreshCurrentView();
+          renderCategoryEditor();
+        });
+      });
+
+      adminCategoryList.querySelectorAll("[data-cat-clear]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-cat-clear"));
+          if (!CATEGORIES[i]) return;
+          CATEGORIES[i].image = "";
+          saveCategories();
+          refreshCurrentView();
+          renderCategoryEditor();
+        });
+      });
+
+      adminCategoryList.querySelectorAll("[data-cat-up]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-cat-up"));
+          if (i <= 0) return;
+          [CATEGORIES[i - 1], CATEGORIES[i]] = [CATEGORIES[i], CATEGORIES[i - 1]];
+          saveCategories();
+          refreshCurrentView();
+          renderCategoryEditor();
+        });
+      });
+
+      adminCategoryList.querySelectorAll("[data-cat-down]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-cat-down"));
+          if (i >= CATEGORIES.length - 1) return;
+          [CATEGORIES[i + 1], CATEGORIES[i]] = [CATEGORIES[i], CATEGORIES[i + 1]];
+          saveCategories();
+          refreshCurrentView();
+          renderCategoryEditor();
+        });
+      });
+    }
+
+    resetCatBtn.addEventListener("click", () => {
+      CATEGORIES = cloneDefaultCategories();
+      saveCategories();
+      refreshCurrentView();
+      renderCategoryEditor();
+    });
 
     editAvatarFileInput.addEventListener("change", () => {
       const file = editAvatarFileInput.files && editAvatarFileInput.files[0];
@@ -2347,15 +2556,32 @@
 
     perItemImageInput.addEventListener("change", () => {
       const file = perItemImageInput.files && perItemImageInput.files[0];
-      if (!file || editingImageIndex < 0 || !ITEMS[editingImageIndex]) return;
-      compressImageFile(file, 640, 0.78, (dataUrl) => {
-        ITEMS[editingImageIndex].image = dataUrl;
-        saveItems();
-        refreshCurrentView();
-        renderAdminList();
-        perItemImageInput.value = "";
-        editingImageIndex = -1;
-      });
+      if (!file) return;
+
+      if (editingCatIndex >= 0 && CATEGORIES[editingCatIndex]) {
+        const catIdx = editingCatIndex;
+        compressImageFile(file, 640, 0.78, (dataUrl) => {
+          CATEGORIES[catIdx].image = dataUrl;
+          saveCategories();
+          refreshCurrentView();
+          renderCategoryEditor();
+          perItemImageInput.value = "";
+          editingCatIndex = -1;
+        });
+        return;
+      }
+
+      if (editingImageIndex >= 0 && ITEMS[editingImageIndex]) {
+        const itemIdx = editingImageIndex;
+        compressImageFile(file, 640, 0.78, (dataUrl) => {
+          ITEMS[itemIdx].image = dataUrl;
+          saveItems();
+          refreshCurrentView();
+          renderAdminList();
+          perItemImageInput.value = "";
+          editingImageIndex = -1;
+        });
+      }
     });
 
     function renderAdminList() {
@@ -2368,11 +2594,13 @@
             <div class="admin-row-left">
               <img src="${thumbSrc}" alt="${item.name}" class="admin-thumb" onerror="this.style.opacity='0.25'" />
               <div class="admin-row-info">
-                <strong>${item.name} [${grp === "app" ? "App" : "Menu"}]</strong>
+                <strong>${idx + 1}. ${item.name} [${grp === "app" ? "App" : "Menu"}]</strong>
                 <span>${item.image ? (item.image.startsWith("data:") ? "Ảnh tải lên" : item.image) : "Chưa đặt ảnh riêng"}</span>
               </div>
             </div>
             <div class="admin-row-actions">
+              ${idx > 0 ? `<button type="button" class="admin-btn small secondary" data-move-up="${idx}">↑</button>` : ""}
+              ${idx < ITEMS.length - 1 ? `<button type="button" class="admin-btn small secondary" data-move-down="${idx}">↓</button>` : ""}
               <button type="button" class="admin-btn small secondary" data-toggle-grp="${idx}">Đổi ${grp === "app" ? "Menu" : "App"}</button>
               <button type="button" class="admin-btn small" data-pick-img="${idx}">Chọn ảnh</button>
               <input type="text" class="img-url-mini" placeholder="Link ảnh..." value="${displayImgUrl}" data-url-img="${idx}" />
@@ -2383,6 +2611,28 @@
           </div>
         `;
       }).join("");
+
+      adminItemList.querySelectorAll("[data-move-up]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-move-up"));
+          if (i <= 0) return;
+          [ITEMS[i - 1], ITEMS[i]] = [ITEMS[i], ITEMS[i - 1]];
+          saveItems();
+          refreshCurrentView();
+          renderAdminList();
+        });
+      });
+
+      adminItemList.querySelectorAll("[data-move-down]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-move-down"));
+          if (i >= ITEMS.length - 1) return;
+          [ITEMS[i + 1], ITEMS[i]] = [ITEMS[i], ITEMS[i + 1]];
+          saveItems();
+          refreshCurrentView();
+          renderAdminList();
+        });
+      });
 
       adminItemList.querySelectorAll("[data-toggle-grp]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2398,6 +2648,7 @@
       adminItemList.querySelectorAll("[data-pick-img]").forEach(btn => {
         btn.addEventListener("click", () => {
           editingImageIndex = Number(btn.getAttribute("data-pick-img"));
+          editingCatIndex = -1;
           perItemImageInput.click();
         });
       });
@@ -2442,6 +2693,7 @@
         closePasswordModal();
         adminPanel.classList.add("open");
         populateFbInputs();
+        renderCategoryEditor();
         renderProfileEditor();
         renderAdminList();
         adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });

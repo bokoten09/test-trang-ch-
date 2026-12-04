@@ -528,7 +528,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       margin-bottom: 16px;
+      flex-wrap: wrap;
     }
 
     .section-title {
@@ -543,6 +545,33 @@
 
     .section-title i {
       color: var(--accent-purple);
+    }
+
+    .section-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .back-cat-btn {
+      background: rgba(155, 89, 255, 0.18);
+      border: 1px solid rgba(0, 210, 255, 0.45);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .back-cat-btn:hover {
+      background: rgba(0, 210, 255, 0.2);
+      border-color: var(--accent-cyan);
     }
 
     .result-count {
@@ -657,6 +686,7 @@
       color: #ffffff;
       font-size: 12.5px;
       font-weight: 700;
+      cursor: pointer;
       transition: filter 0.2s ease;
     }
 
@@ -1123,7 +1153,7 @@
           <i class="fa-solid fa-house"></i>
           <span>Trang Chủ</span>
         </a>
-        <a href="#danh-sach-game" class="side-link">
+        <a href="#danh-sach-game" class="side-link" id="sideMenuLink">
           <i class="fa-solid fa-gamepad"></i>
           <span>Menu Game</span>
         </a>
@@ -1189,7 +1219,7 @@
         <div class="hero-text">
           <div class="hero-script js-brand-title">Nguyen Bang</div>
           <p class="hero-subtitle" id="displayHeroSubtitle">Menu Game Đỉnh Cao - Trải Nghiệm Mượt Mà</p>
-          <a href="#danh-sach-game" class="btn-explore">
+          <a href="#danh-sach-game" class="btn-explore" id="heroExploreBtn">
             <span>Khám Phá Ngay</span>
             <i class="fa-solid fa-arrow-right"></i>
           </a>
@@ -1203,9 +1233,15 @@
         <div class="section-header">
           <h2 class="section-title">
             <i class="fa-solid fa-gamepad"></i>
-            <span>Danh Sách Game</span>
+            <span id="sectionHeadingText">Danh Sách Game</span>
           </h2>
-          <span class="result-count" id="resultCount">10 mục</span>
+          <div class="section-right">
+            <button type="button" class="back-cat-btn" id="backToCategoriesBtn" style="display: none;">
+              <i class="fa-solid fa-arrow-left"></i>
+              <span>3 mục chính</span>
+            </button>
+            <span class="result-count" id="resultCount">3 mục</span>
+          </div>
         </div>
 
         <div class="games-grid" id="gamesGrid"></div>
@@ -1291,12 +1327,16 @@
           <div class="admin-sub-title">
             <div class="admin-sub-title-left">
               <i class="fa-solid fa-images" style="color: var(--accent-pink);"></i>
-              <span>Thêm menu &amp; chỉnh sửa ảnh từng menu</span>
+              <span>Thêm mục &amp; chỉnh sửa ảnh từng mục</span>
             </div>
           </div>
 
           <form class="admin-form" id="addItemForm">
-            <input type="text" class="admin-input" id="newName" placeholder="Tên menu game" required />
+            <input type="text" class="admin-input" id="newName" placeholder="Tên mục (VD: Menu ... hoặc App ...)" required />
+            <select class="admin-input" id="newGroup">
+              <option value="menu">Nhóm: Menu</option>
+              <option value="app">Nhóm: App</option>
+            </select>
             <input type="url" class="admin-input" id="newUrl" placeholder="Link trang (https://...)" required />
             <input type="text" class="admin-input" id="newImage" placeholder="Link ảnh (tuỳ chọn)" />
             <input type="text" class="admin-input" id="newKeywords" placeholder="Từ khoá gợi ý" />
@@ -1343,13 +1383,43 @@
 
   <script>
     const ADMIN_PASS = "banganh0911";
-    const FIREBASE_DB_URL = "https://test-wb-5f6be-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const FIREBASE_DB_URL = "https://web-trang-chu-default-rtdb.asia-southeast1.firebasedatabase.app";
     const FIREBASE_NODE = "hubConfig";
 
-    const STORAGE_KEY = "nb_hub_items_v2";
-    const MUSIC_KEY = "nb_hub_music_v2";
-    const PROFILE_KEY = "nb_hub_profile_v1";
-    const FB_CFG_KEY = "nb_hub_fb_cfg_v1";
+    const STORAGE_KEY = "nb_hub_items_v3";
+    const MUSIC_KEY = "nb_hub_music_v3";
+    const PROFILE_KEY = "nb_hub_profile_v3";
+    const FB_CFG_KEY = "nb_hub_fb_cfg_v3";
+
+    const CATEGORIES = [
+      {
+        id: "menu",
+        name: "Menu",
+        tag: "MENU",
+        keywords: ["menu", "game", "danh sach menu"],
+        image: "",
+        icon: "fa-gamepad",
+        gradient: "linear-gradient(135deg, #0984e3, #00cec9)"
+      },
+      {
+        id: "app",
+        name: "App",
+        tag: "APP",
+        keywords: ["app", "ung dung", "cong cu"],
+        image: "",
+        icon: "fa-mobile-screen-button",
+        gradient: "linear-gradient(135deg, #ff7675, #d63031)"
+      },
+      {
+        id: "all",
+        name: "Tất cả",
+        tag: "ALL",
+        keywords: ["tat ca", "all", "toan bo"],
+        image: "",
+        icon: "fa-layer-group",
+        gradient: "linear-gradient(135deg, #9b59ff, #6c5ce7)"
+      }
+    ];
 
     const DEFAULT_PROFILE = {
       brandName: "Nguyen Bang",
@@ -1396,6 +1466,7 @@
     const DEFAULT_ITEMS = [
       {
         id: "lq",
+        group: "menu",
         name: "Menu Liên Quân",
         keywords: ["lien quan", "lq", "aov", "moba"],
         url: "https://bokoten09.github.io/menu-li-n-qu-n/",
@@ -1405,6 +1476,7 @@
       },
       {
         id: "ff",
+        group: "menu",
         name: "Menu Free Fire",
         keywords: ["free fire", "ff", "sinh ton"],
         url: "https://bokoten09.github.io/menu-free-fire/",
@@ -1414,6 +1486,7 @@
       },
       {
         id: "fc",
+        group: "menu",
         name: "FC Mobile",
         keywords: ["fc mobile", "fc", "fifa", "bong da"],
         url: "https://bokoten09.github.io/fc-mobile/",
@@ -1423,6 +1496,7 @@
       },
       {
         id: "pubg",
+        group: "menu",
         name: "Menu PUBG Mobile",
         keywords: ["pubg", "pubg mobile", "ban sung"],
         url: "https://bokoten09.github.io/menu-pubg/",
@@ -1432,6 +1506,7 @@
       },
       {
         id: "play",
+        group: "menu",
         name: "Menu Play Together",
         keywords: ["play together", "play", "pt"],
         url: "https://bokoten09.github.io/menu-play-together/",
@@ -1441,6 +1516,7 @@
       },
       {
         id: "tocchien",
+        group: "menu",
         name: "Menu Tốc Chiến (LMHT)",
         keywords: ["toc chien", "lmht", "wild rift", "lol"],
         url: "https://bokoten09.github.io/menu-t-c-chi-n-LMHT-/",
@@ -1450,6 +1526,7 @@
       },
       {
         id: "zingspeed",
+        group: "menu",
         name: "Menu ZingSpeed Mobile",
         keywords: ["zingspeed", "zing speed", "dua xe", "zs"],
         url: "https://bokoten09.github.io/menu-zing-speed/",
@@ -1459,6 +1536,7 @@
       },
       {
         id: "roblox",
+        group: "menu",
         name: "Menu Roblox",
         keywords: ["roblox", "rblx", "script"],
         url: "https://bokoten09.github.io/menu-roblox/",
@@ -1468,6 +1546,7 @@
       },
       {
         id: "deltaforce",
+        group: "menu",
         name: "Menu Delta Force",
         keywords: ["delta force", "delta", "deta", "fps"],
         url: "https://bokoten09.github.io/menu-deta-force/",
@@ -1477,14 +1556,22 @@
       },
       {
         id: "proxydeck",
+        group: "app",
         name: "ProxyDeck",
-        keywords: ["proxydeck", "proxy", "deck"],
+        keywords: ["proxydeck", "proxy", "deck", "app"],
         url: "https://bokoten09.github.io/proxydeck/",
         image: "",
         icon: "fa-bolt",
         gradient: "linear-gradient(135deg, #9b59ff, #6c5ce7)"
       }
     ];
+
+    function inferGroup(item) {
+      if (item && (item.group === "menu" || item.group === "app")) return item.group;
+      const n = String((item && item.name) || "").toLowerCase();
+      if (n.includes("proxydeck") || n.startsWith("app")) return "app";
+      return "menu";
+    }
 
     function cloneDefaultProfile() {
       return {
@@ -1517,7 +1604,9 @@
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
           const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            return parsed.map(it => ({ ...it, group: inferGroup(it) }));
+          }
         }
       } catch (e) {}
       return DEFAULT_ITEMS.map(item => ({ ...item }));
@@ -1525,6 +1614,7 @@
 
     let PROFILE = loadProfile();
     let ITEMS = loadItems();
+    let activeCategory = null; // null = hiển thị 3 mục đầu (Menu | App | Tất cả)
     let pendingAvatarData = "";
 
     function saveProfile() {
@@ -1660,8 +1750,15 @@
       return 0;
     }
 
+    function getItemsByCategory(catId) {
+      if (catId === "all") return ITEMS;
+      return ITEMS.filter(it => inferGroup(it) === catId);
+    }
+
     const gamesGrid = document.getElementById("gamesGrid");
     const resultCount = document.getElementById("resultCount");
+    const sectionHeadingText = document.getElementById("sectionHeadingText");
+    const backToCategoriesBtn = document.getElementById("backToCategoriesBtn");
     const searchInput = document.getElementById("searchInput");
     const clearSearch = document.getElementById("clearSearch");
     const suggestDropdown = document.getElementById("suggestDropdown");
@@ -1671,7 +1768,7 @@
     function renderBannerVisual(item) {
       const grad = item.gradient || "linear-gradient(135deg, #8e44ad, #5f27cd)";
       const icon = item.icon || "fa-gamepad";
-      const tag = (item.keywords && item.keywords[0]) || "menu";
+      const tag = item.tag || (item.keywords && item.keywords[0]) || "menu";
       if (item.image) {
         return `
           <div class="game-banner has-custom-img" style="background: ${grad};">
@@ -1689,12 +1786,57 @@
       `;
     }
 
+    function renderCategoriesView() {
+      activeCategory = null;
+      sectionHeadingText.textContent = "Danh Sách";
+      backToCategoriesBtn.style.display = "none";
+      resultCount.textContent = `${CATEGORIES.length} mục`;
+
+      gamesGrid.innerHTML = CATEGORIES.map(cat => `
+        <article class="game-card">
+          ${renderBannerVisual(cat)}
+          <div class="game-footer">
+            <h3 class="game-name">${cat.name}</h3>
+            <button type="button" class="btn-access" data-open-cat="${cat.id}">
+              <span>Truy Cập Ngay</span>
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+          </div>
+        </article>
+      `).join("");
+
+      gamesGrid.querySelectorAll("[data-open-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cid = btn.getAttribute("data-open-cat");
+          openCategory(cid, true);
+        });
+      });
+    }
+
+    function openCategory(catId, shouldScroll = false) {
+      const found = CATEGORIES.find(c => c.id === catId) || CATEGORIES[2];
+      activeCategory = found.id;
+      sectionHeadingText.textContent = found.name;
+      backToCategoriesBtn.style.display = "inline-flex";
+      const list = getItemsByCategory(found.id);
+      renderGrid(list);
+      if (shouldScroll) {
+        document.getElementById("danh-sach-game").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
+    backToCategoriesBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      clearSearch.classList.remove("show");
+      renderCategoriesView();
+    });
+
     function renderGrid(list) {
       resultCount.textContent = `${list.length} mục`;
       if (list.length === 0) {
         gamesGrid.innerHTML = `
           <div style="grid-column: 1 / -1; background: #140d29; border: 1px solid rgba(155,89,255,0.25); border-radius: 14px; padding: 24px; text-align: center; color: #a69ec7;">
-            Không tìm thấy game khớp với từ khoá. Hãy thử gõ tên hoặc vài ký tự đầu.
+            Chưa có mục nào trong danh sách này.
           </div>
         `;
         return;
@@ -1714,6 +1856,17 @@
       `).join("");
     }
 
+    function refreshCurrentView() {
+      const q = searchInput.value.trim();
+      if (q) {
+        updateSuggestions(q);
+      } else if (activeCategory) {
+        openCategory(activeCategory, false);
+      } else {
+        renderCategoriesView();
+      }
+    }
+
     function updateSuggestions(query) {
       const trimmed = query.trim();
       clearSearch.classList.toggle("show", trimmed.length > 0);
@@ -1722,15 +1875,24 @@
         suggestDropdown.classList.remove("open");
         suggestDropdown.innerHTML = "";
         activeSuggestIndex = -1;
-        renderGrid(ITEMS);
+        if (activeCategory) {
+          openCategory(activeCategory, false);
+        } else {
+          renderCategoriesView();
+        }
         return;
       }
 
-      const ranked = ITEMS
+      const pool = activeCategory ? getItemsByCategory(activeCategory) : ITEMS;
+      const ranked = pool
         .map(item => ({ item, score: scoreItem(item, trimmed) }))
         .filter(entry => entry.score > 0)
         .sort((a, b) => b.score - a.score);
 
+      sectionHeadingText.textContent = activeCategory
+        ? (CATEGORIES.find(c => c.id === activeCategory)?.name || "Danh Sách")
+        : "Kết Quả Tìm Kiếm";
+      backToCategoriesBtn.style.display = "inline-flex";
       renderGrid(ranked.map(r => r.item));
 
       const topSuggestions = ranked.slice(0, 6);
@@ -2003,9 +2165,9 @@
       }
 
       if (Array.isArray(data.items) && data.items.length > 0) {
-        ITEMS = data.items;
+        ITEMS = data.items.map(it => ({ ...it, group: inferGroup(it) }));
         saveItems();
-        renderGrid(ITEMS);
+        refreshCurrentView();
       }
 
       if (data.music && data.music.src) {
@@ -2189,7 +2351,7 @@
       compressImageFile(file, 640, 0.78, (dataUrl) => {
         ITEMS[editingImageIndex].image = dataUrl;
         saveItems();
-        renderGrid(ITEMS);
+        refreshCurrentView();
         renderAdminList();
         perItemImageInput.value = "";
         editingImageIndex = -1;
@@ -2200,16 +2362,18 @@
       adminItemList.innerHTML = ITEMS.map((item, idx) => {
         const thumbSrc = item.image || PROFILE.avatar || "avatar.png";
         const displayImgUrl = item.image && !item.image.startsWith("data:") ? item.image : "";
+        const grp = inferGroup(item);
         return `
           <div class="admin-row">
             <div class="admin-row-left">
               <img src="${thumbSrc}" alt="${item.name}" class="admin-thumb" onerror="this.style.opacity='0.25'" />
               <div class="admin-row-info">
-                <strong>${item.name}</strong>
+                <strong>${item.name} [${grp === "app" ? "App" : "Menu"}]</strong>
                 <span>${item.image ? (item.image.startsWith("data:") ? "Ảnh tải lên" : item.image) : "Chưa đặt ảnh riêng"}</span>
               </div>
             </div>
             <div class="admin-row-actions">
+              <button type="button" class="admin-btn small secondary" data-toggle-grp="${idx}">Đổi ${grp === "app" ? "Menu" : "App"}</button>
               <button type="button" class="admin-btn small" data-pick-img="${idx}">Chọn ảnh</button>
               <input type="text" class="img-url-mini" placeholder="Link ảnh..." value="${displayImgUrl}" data-url-img="${idx}" />
               <button type="button" class="admin-btn small secondary" data-save-url="${idx}">Lưu ảnh</button>
@@ -2219,6 +2383,17 @@
           </div>
         `;
       }).join("");
+
+      adminItemList.querySelectorAll("[data-toggle-grp]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-toggle-grp"));
+          if (!ITEMS[i]) return;
+          ITEMS[i].group = inferGroup(ITEMS[i]) === "app" ? "menu" : "app";
+          saveItems();
+          refreshCurrentView();
+          renderAdminList();
+        });
+      });
 
       adminItemList.querySelectorAll("[data-pick-img]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2234,7 +2409,7 @@
           if (!inputEl || !ITEMS[i]) return;
           ITEMS[i].image = inputEl.value.trim();
           saveItems();
-          renderGrid(ITEMS);
+          refreshCurrentView();
           renderAdminList();
         });
       });
@@ -2245,7 +2420,7 @@
           if (!ITEMS[i]) return;
           ITEMS[i].image = "";
           saveItems();
-          renderGrid(ITEMS);
+          refreshCurrentView();
           renderAdminList();
         });
       });
@@ -2255,7 +2430,7 @@
           const i = Number(btn.getAttribute("data-del-idx"));
           ITEMS.splice(i, 1);
           saveItems();
-          renderGrid(ITEMS);
+          refreshCurrentView();
           renderAdminList();
         });
       });
@@ -2302,6 +2477,7 @@
     addItemForm.addEventListener("submit", (e) => {
       e.preventDefault();
       const nameVal = document.getElementById("newName").value.trim();
+      const grpVal = document.getElementById("newGroup").value === "app" ? "app" : "menu";
       const urlVal = document.getElementById("newUrl").value.trim();
       const imgVal = document.getElementById("newImage").value.trim();
       const kwRaw = document.getElementById("newKeywords").value.trim();
@@ -2313,16 +2489,19 @@
 
       ITEMS.push({
         id: "custom_" + Date.now(),
+        group: grpVal,
         name: nameVal,
         keywords: kwArr.length ? kwArr : [normalizeText(nameVal)],
         url: urlVal,
         image: imgVal,
-        icon: "fa-gamepad",
-        gradient: "linear-gradient(135deg, #9b59ff, #00d2ff)"
+        icon: grpVal === "app" ? "fa-mobile-screen-button" : "fa-gamepad",
+        gradient: grpVal === "app"
+          ? "linear-gradient(135deg, #e056fd, #6c5ce7)"
+          : "linear-gradient(135deg, #9b59ff, #00d2ff)"
       });
 
       saveItems();
-      renderGrid(ITEMS);
+      refreshCurrentView();
       renderAdminList();
       addItemForm.reset();
     });
@@ -2338,7 +2517,7 @@
     resetDefaultBtn.addEventListener("click", () => {
       ITEMS = DEFAULT_ITEMS.map(item => ({ ...item }));
       saveItems();
-      renderGrid(ITEMS);
+      refreshCurrentView();
       renderAdminList();
     });
 
@@ -2378,7 +2557,7 @@
     populateFbInputs();
     renderProfile();
     loadMusicConfig();
-    renderGrid(ITEMS);
+    renderCategoriesView();
     syncFromCloud();
   </script>
 </body>
